@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="container-fluid">
+    <h1 class="h3 mb-4 text-gray-800">Vehicle Reports</h1>
+
+    <!-- Filter Section -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Filter Options</h6>
+        </div>
+        <div class="card-body">
+            <form method="GET" id="filterForm" class="form-inline">
+                <div class="form-group mr-3">
+                    <label for="start_date" class="mr-2">Start Date:</label>
+                    <input type="date" class="form-control" name="start_date" value="{{ start_date|default:'' }}">
+                </div>
+
+                <div class="form-group mr-3">
+                    <label for="end_date" class="mr-2">End Date:</label>
+                    <input type="date" class="form-control" name="end_date" value="{{ end_date|default:'' }}">
+                </div>
+
+                <button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i> Apply Filter</button>
+                <a href="{% url 'transport_reports' %}" class="btn btn-secondary ml-2"><i class="fas fa-sync"></i> Reset</a>
+            </form>
+        </div>
+    </div>
+
+
+
+    <!-- Reports List -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Reports List</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Vehicle Number</th>
+                            <th>Scan Type</th>
+                            <th>Reported At</th>
+                            <th>Security ID</th>
+                            <th>Notes</th>
+                            <th>Voice Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in reports %}
+                        <tr>
+                            <td>{{ report.vehicle_number }}</td>
+                            <td>
+                                <span class="badge badge-{% if report.scan_type == 'entry' %}success{% else %}danger{% endif %}">
+                                    {{ report.scan_type|upper }}
+                                </span>
+                            </td>
+                            <td>{{ report.timestamp|date:"Y-m-d H:i" }}</td>
+                            <td>{{ report.scanned_by.name|default:"-" }} ({{ report.scanned_by.id|default:"-" }})</td>
+                            <td>{{ report.notes|default:"-" }}</td>
+                            <td>
+                                {% if report.audio_note %}
+                                <audio controls src="{{ report.audio_note.url }}" style="height: 30px; width: 200px;"></audio>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center">No reports found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleDateInputs() {
+        const filterType = document.querySelector('input[name="filter_type"]:checked').value;
+        if (filterType === 'range') {
+            document.getElementById('specificDateGroup').style.display = 'none';
+            document.getElementById('rangeDateGroup').style.display = 'flex';
+        } else {
+            document.getElementById('specificDateGroup').style.display = 'flex';
+            document.getElementById('rangeDateGroup').style.display = 'none';
+        }
+    }
+
+    // Initialize inputs on load
+    document.addEventListener('DOMContentLoaded', function() {
+        toggleDateInputs();
+
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+    });
+</script>
+{% endblock %}

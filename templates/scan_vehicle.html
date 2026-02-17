@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; text-align: center;">
+    <h2>📷 Scan Vehicle QR Code</h2>
+    
+    <!-- Scan Type Toggle -->
+    <div style="margin-bottom: 20px;">
+        <a href="?type=entry" style="padding: 10px 20px; text-decoration: none; border-radius: 5px; margin-right: 10px; font-weight: bold;
+            {% if scan_type == 'entry' %}background-color: #28a745; color: white;{% else %}background-color: #e2e6ea; color: #333;{% endif %}">
+            ENTRY SCAN
+        </a>
+        <a href="?type=exit" style="padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;
+            {% if scan_type == 'exit' %}background-color: #dc3545; color: white;{% else %}background-color: #e2e6ea; color: #333;{% endif %}">
+            EXIT SCAN
+        </a>
+    </div>
+
+    <!-- Video Stream -->
+    <div style="width: 100%; margin: 20px auto; border: 2px solid #ddd; background: #000;">
+        <img src="{% url 'video_feed' %}?type={{ scan_type }}" width="100%">
+    </div>
+
+    <!-- Audio elements for sound effects -->
+    <audio id="scan-success-sound" src="{% static 'sounds/success.mp3' %}" preload="auto"></audio>
+    <audio id="scan-fail-sound" src="{% static 'sounds/fail.mp3' %}" preload="auto"></audio>
+    
+    <!-- Result Display -->
+    {% if messages %}
+        {% for message in messages %}
+            <div style="padding: 15px; margin-bottom: 20px; border-radius: 5px; 
+                        {% if message.tags == 'success' %}background-color: #d4edda; color: #155724;
+                        {% elif message.tags == 'info' %}background-color: #cce5ff; color: #004085;
+                        {% else %}background-color: #f8d7da; color: #721c24;{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Report Unregistered Vehicle Form -->
+    {% if unregistered_vehicle %}
+    <div style="background: #fff3cd; border: 1px solid #ffeeba; padding: 20px; border-radius: 5px; margin-bottom: 20px; text-align: left;">
+        <h3 style="margin-top: 0; color: #856404;">⚠️ Report Unregistered Vehicle</h3>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="report_vehicle" value="true">
+            <input type="hidden" name="vehicle_number" value="{{ unregistered_vehicle }}">
+            
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Vehicle Number:</label>
+            <input type="text" value="{{ unregistered_vehicle }}" disabled style="width: 100%; padding: 8px; margin-bottom: 10px; background: #eee; border: 1px solid #ccc;">
+            
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Notes:</label>
+            <textarea name="notes" rows="3" placeholder="e.g., New staff vehicle, Visitor..." style="width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ccc;"></textarea>
+            
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Voice Note (Audio):</label>
+            <input type="file" name="audio_note" accept="audio/*;capture=microphone" style="margin-bottom: 15px;">
+            
+            <button type="submit" style="background-color: #856404; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Submit Report</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <a href="{% url 'security_dashboard' %}" style="display: inline-block; margin-top: 20px; padding: 10px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px;">Back to Dashboard</a>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const successSound = document.getElementById('scan-success-sound');
+        const failSound = document.getElementById('scan-fail-sound');
+
+        // Poll the server every 1000ms (1 second)
+        setInterval(function() {
+            fetch("{% url 'check_scan_event' %}")
+                .then(response => response.json())
+                .then(data => {
+                    if (data.event === 'SUCCESS') {
+                        successSound.play().catch(e => console.error("Error playing success sound:", e));
+                    } else if (data.event === 'FAILURE') {
+                        failSound.play().catch(e => console.error("Error playing fail sound:", e));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching scan event:', error);
+                });
+        }, 1000);
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Create Organization Admin{% endblock %}
+{% block content %}
+
+<style>
+.form-card {
+    width: 900px;
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    margin: 20px auto;
+}
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+input, select {
+    padding: 10px;
+    width: 100%;
+}
+button {
+    grid-column: span 2;
+    padding: 12px;
+    background: #2c3e50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+}
+button:hover {
+    background: #1a252f;
+}
+</style>
+
+<div class="form-card">
+<h2>Create Organization Admin</h2>
+
+<!-- MESSAGES -->
+{% if messages %}
+    {% for message in messages %}
+        <div style="
+            padding:10px;
+            margin-bottom:15px;
+            border-radius:5px;
+            color:white;
+            background:{% if message.tags == 'error' %}#e74c3c{% else %}#2ecc71{% endif %};
+        ">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<form method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+<input type="hidden" name="org_id" value="{{ org_id }}">
+<div class="grid">
+
+<input name="org_name"
+       placeholder="Organization Name"
+       value="{{ form_data.org_name|default:'' }}"
+       required>
+
+<input value="India" readonly>
+
+<select name="state" onchange="this.form.submit()" required>
+    <option value="">Select State</option>
+    {% for state in states %}
+        <option value="{{ state }}"
+            {% if state == selected_state %}selected{% endif %}>
+            {{ state }}
+        </option>
+    {% endfor %}
+</select>
+
+<select name="district" required>
+    <option value="">Select District</option>
+    {% for d in districts %}
+        <option value="{{ d }}"
+        {% if d == form_data.district %}selected{% endif %}>
+            {{ d }}
+        </option>
+    {% endfor %}
+</select>
+
+<!-- ADDRESS -->
+<input name="address_line1"
+       placeholder="Address Line 1"
+       value="{{ form_data.address_line1|default:'' }}"
+       required>
+
+<input name="address_line2"
+       placeholder="Address Line 2 (Optional)"
+       value="{{ form_data.address_line2|default:'' }}">
+
+<input name="pincode"
+       placeholder="Pincode"
+       maxlength="6"
+       value="{{ form_data.pincode|default:'' }}"
+       required>
+
+<!-- LOGO -->
+<div style="grid-column: span 2;">
+    <label><b>Organization Logo (Optional)</b></label>
+    <input type="file" name="org_logo" accept="image/*">
+</div>
+
+<input name="organisation_admin_name"
+       placeholder="Admin Name"
+       value="{{ form_data.organisation_admin_name|default:'' }}"
+       required>
+
+<input type="email"
+       name="email"
+       placeholder="Email"
+       value="{{ form_data.email|default:'' }}"
+       required>
+
+<input name="phone_number"
+       placeholder="Mobile Number"
+       maxlength="10"
+       value="{{ form_data.phone_number|default:'' }}"
+       required>
+
+<input type="password" name="password" placeholder="Password" required>
+
+<small style="grid-column: span 2; color:#555;">
+Password must be exactly 8 characters and include
+<b>letters</b>, <b>numbers</b>, and <b>special characters</b>.
+</small>
+
+<button name="submit_form">Create Organization Admin</button>
+
+</div>
+</form>
+</div>
+
+{% endblock %}

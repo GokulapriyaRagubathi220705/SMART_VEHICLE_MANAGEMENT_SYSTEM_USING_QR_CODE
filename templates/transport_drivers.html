@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Drivers List</h1>
+    </div>
+
+    <!-- Drivers Table -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">All Drivers</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="drivers-table" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Mobile</th>
+                            <th>Email</th>
+                            <th>License Image</th>
+                            <th>Driver Image</th>
+                            <th>Assigned Vehicle</th>
+                            <th>Active</th>
+                            <th>Created By</th>
+                            <th>Created By Display</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for driver in drivers %}
+                        <tr>
+                            <td>{{ driver.driver_name }}</td>
+                            <td>{{ driver.mobile_number }}</td>
+                            <td>{{ driver.email }}</td>
+                            <td>
+                                {% if driver.license_image %}
+                                    <img src="{{ driver.license_image.url }}" alt="License" width="50" height="50">
+                                {% else %}
+                                    No Image
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if driver.driver_image %}
+                                    <img src="{{ driver.driver_image.url }}" alt="Driver" width="50" height="50">
+                                {% else %}
+                                    No Image
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% for vehicle in driver.vehicle_set.all %}
+                                    {{ vehicle.vehicle_info.vehicle_number_plate }}
+                                {% empty %}
+                                    Not Assigned
+                                {% endfor %}
+                            </td>
+                            <td>
+                                {% if driver.vehicle_set.exists %}<span style="color: green; font-size: 20px;">●</span>{% else %}<span style="color: red; font-size: 20px;">●</span>{% endif %}
+                            </td>
+                            <td>{% if driver.created_by %}{{ driver.created_by.name }}{% else %}{{ driver.branch.branch_admin_name }}{% endif %}</td>
+                            <td>{{ driver.created_by_display }}</td>
+                            <td>
+                                <a href="{% url 'edit_driver' driver.id %}" title="Edit">✏️</a>
+                                {% if admin_type != 'transport' %}
+                                <a href="{% url 'delete_driver' driver.id %}" title="Delete" class="delete-confirm" data-delete-message="Are you sure you want to delete this driver?">🗑️</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" class="text-center">No drivers found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    $('#drivers-table').DataTable();
+});
+</script>
+
+{% endblock %}

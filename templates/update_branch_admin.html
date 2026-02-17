@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Update Branch Admin{% endblock %}
+{% block content %}
+
+<style>
+.form-card {
+    width: 900px;
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    margin: 30px auto;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+input, select {
+    padding: 10px;
+    width: 100%;
+}
+button {
+    grid-column: span 2;
+    padding: 12px;
+    background: #1e3c72;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+button:hover {
+    background: #16305c;
+}
+.password-info {
+    grid-column: span 2;
+    font-size: 13px;
+    color: #555;
+}
+.toast {
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+    color: white;
+}
+.toast.error { background: #e74c3c; }
+.toast.success { background: #2ecc71; }
+</style>
+
+{% for message in messages %}
+<div class="toast {{ message.tags }}">{{ message }}</div>
+{% endfor %}
+
+<div class="form-card">
+<h2>Update Branch Admin</h2>
+
+<form method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+
+<div class="grid">
+
+<input name="branch_name" value="{{ branch_data.branch_name }}" placeholder="Branch Name" required>
+<input name="branch_admin_name" value="{{ branch_data.branch_admin_name }}" placeholder="Branch Admin Name" required>
+
+<select name="state" onchange="this.form.submit()" required>
+<option value="">Select State</option>
+{% for state in states %}
+<option value="{{ state }}" {% if state == selected_state %}selected{% endif %}>
+    {{ state }}
+</option>
+{% endfor %}
+</select>
+
+<select name="district" required>
+<option value="">Select District</option>
+{% for d in districts %}
+<option value="{{ d }}" {% if d == branch_data.district %}selected{% endif %}>{{ d }}</option>
+{% endfor %}
+</select>
+
+<input name="address1" value="{{ branch_data.address_line1 }}" placeholder="Address Line 1" required>
+<input name="address2" value="{{ branch_data.address_line2|default:'' }}" placeholder="Address Line 2 (Optional)">
+<input name="pincode" value="{{ branch_data.pincode }}" placeholder="Pincode" maxlength="6" required>
+<input type="email" name="email" value="{{ branch_data.email }}" placeholder="Email" required>
+<input name="phone_number" value="{{ branch_data.phone_number }}" placeholder="Mobile Number" maxlength="10" pattern="[0-9]{10}" title="Mobile number must be exactly 10 digits" required>
+
+<div style="grid-column: span 2;">
+    <label><b>Update Profile Picture (Optional)</b></label>
+    {% if branch_data.profile_picture %}
+    <div style="margin: 10px 0;">
+        <img src="{{ branch_data.profile_picture.url }}" alt="Current Profile Picture" style="max-height: 120px; border: 1px solid #ccc; padding: 4px; border-radius: 4px;">
+    </div>
+    {% endif %}
+    <input type="file" name="profile_picture" accept="image/*">
+</div>
+
+<input type="password" name="new_password" placeholder="New Password">
+<input type="password" name="confirm_password" placeholder="Confirm Password">
+
+<div class="password-info">
+Leave password fields empty if you don’t want to change the password.
+</div>
+
+<button type="submit">Update</button>
+
+</div>
+</form>
+</div>
+
+{% endblock %}

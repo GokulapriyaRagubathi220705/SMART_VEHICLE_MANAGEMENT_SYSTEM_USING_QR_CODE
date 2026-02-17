@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}Admin Panel{% endblock %}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css?v={% now 'U' %}" rel="stylesheet">
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css?v={% now 'U' %}" rel="stylesheet">
+    <!-- DataTables CSS -->
+    <link href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap4.min.css?v={% now 'U' %}" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Renamed from .container to avoid conflict with Bootstrap */
+        .main-wrapper {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #1e3c72;
+            color: white;
+            padding-top: 20px;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 15px;
+            color: white;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .sidebar a:hover {
+            background: #2a5298;
+        }
+
+        .content {
+            flex: 1;
+            padding: 30px;
+            background: #f4f6f9;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar">
+        <h2>Admin Panel</h2>
+
+        {% if request.session.admin_type == 'org' %}
+        <div style="text-align: center; margin-bottom: 20px;">
+            {% if request.session.org_logo %}
+            <img src="{{ request.session.org_logo }}" alt="Organization Logo" 
+                 style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255,255,255,0.2);">
+            {% else %}
+            <div style="width: 100px; height: 100px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 3px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                <span style="font-size: 40px; color: white;">{{ request.session.org_name|first }}</span>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if request.session.admin_type == 'branch' %}
+        <div style="text-align: center; margin-bottom: 20px;">
+            {% if request.session.profile_picture %}
+            <img src="{{ request.session.profile_picture }}" alt="Branch Admin Profile" 
+                 style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255,255,255,0.2);">
+            {% else %}
+            <div style="width: 100px; height: 100px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 3px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                <span style="font-size: 40px;">👤</span>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% with role=request.session.admin_type|default:admin_type %}
+
+        {% if role == "super" %}
+            <a href="{% url 'super_admin_dashboard' %}">🏠 Dashboard</a>
+            <a href="{% url 'create_org_admin' %}">➕ Create Organization Admin</a>
+            <a href="{% url 'list_org_admins' %}">📋 List Organization Admins</a>
+        {% endif %}
+
+        {% if role == "org" %}
+            <a href="{% url 'org_admin_dashboard' %}">🏠 Dashboard</a>
+            <a href="{% url 'create_branch_admin' %}">🏢 Create Branch Admin</a>
+            <a href="{% url 'create_staff' %}">👷 Create Staff</a>
+            <a href="{% url 'list_branch_admins' %}">📋 Branch Admin List</a>
+            <a href="{% url 'list_security' %}">🛡️ Security List</a>
+            <a href="{% url 'list_transport' %}">🚍 Transport List</a>
+        {% endif %}
+
+        {% if role == "branch" %}
+            <a href="{% url 'branch_admin_dashboard' %}">🏠 Dashboard</a>
+            <a href="{% url 'create_staff' %}">👷 Create Staff</a>
+            <a href="{% url 'list_security' %}">🛡️ Security List</a>
+            <a href="{% url 'list_transport' %}">🚍 Transport List</a>
+            <a href="{% url 'transport_late_reports' %}">⏰ Late Entry Exit</a>
+        {% endif %}
+
+        {% if role == "transport" %}
+            <a href="{% url 'transport_dashboard' %}">🏠 Dashboard</a>
+            <a href="{% url 'register_vehicle' %}">🚙 Register New Vehicle</a>
+            <a href="{% url 'vehicle_list' %}">📋 Update Registered Vehicle</a>
+            <a href="{% url 'transport_reports' %}">📊 Report Details</a>
+            <a href="{% url 'transport_late_reports' %}">⏰ Late Entry Exit</a>
+
+            <div class="dropdown">
+                <a href="#" class="dropdown-toggle" data-toggle="dropdown" style="display: block; padding: 15px; color: white; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.2);">
+                    🚛 Transport Data <span class="caret"></span>
+                </a>
+                <ul class="dropdown-menu" style="background: #1e3c72; border: none;">
+                    <li><a href="{% url 'transport_drivers' %}" style="color: white; padding: 10px 20px; display: block;">🚗 Drivers</a></li>
+                    <li><a href="{% url 'transport_owners' %}" style="color: white; padding: 10px 20px; display: block;">👤 Owners</a></li>
+                    <li><a href="{% url 'transport_vehicles' %}" style="color: white; padding: 10px 20px; display: block;">🚛 Vehicles</a></li>
+                </ul>
+            </div>
+        {% endif %}
+
+        {% if role == "security" %}
+            <a href="{% url 'security_dashboard' %}">🏠 Dashboard</a>
+            <a href="{% url 'scan_vehicle' %}?type=entry">📷 Start Vehicle Scanning</a>
+            <a href="{% url 'guest_register' %}">👤 Register Guest Vehicle</a>
+            <a href="{% url 'vehicle_entry_exit_list' %}">🔄 Vehicle Entry Exit Logs</a>
+            <a href="{% url 'security_reports' %}">📊 Late Entry/Exit Report</a>
+        {% endif %}
+
+        {% endwith %}
+
+        <a href="{% url 'admin_logout' %}">🚪 Logout</a>
+    </div>
+
+    <!-- RIGHT CONTENT AREA -->
+    <div class="content">
+        {% block content %}
+        {% endblock %}
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js?v={% now 'U' %}"></script>
+<!-- Bootstrap JS and dependencies -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js?v={% now 'U' %}"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js?v={% now 'U' %}"></script>
+<!-- DataTables JS -->
+<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js?v={% now 'U' %}"></script>
+<script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap4.min.js?v={% now 'U' %}"></script>
+<script>
+$(document).ready(function() {
+    // Initialize DataTables for all tables in the project
+    $('table').each(function() {
+        if (!$.fn.DataTable.isDataTable(this)) {
+            // Check if the table has colspan in tbody, which can cause column count errors
+            var hasColspan = false;
+            $(this).find('tbody td[colspan]').each(function() {
+                hasColspan = true;
+                return false; // Break the loop
+            });
+            if (!hasColspan) {
+                $(this).DataTable({
+                    "pageLength": 10,
+                    "lengthMenu": [5, 10, 25, 50, 100],
+                    "searching": true,
+                    "ordering": true,
+                    "info": true,
+                    "paging": true,
+                    "responsive": true
+                });
+            }
+        }
+    });
+});
+</script>
+{% block scripts %}{% endblock %}
+
+<!-- Message Modal -->
+{% if messages %}
+<div class="modal fade" id="messageModal" tabindex="-1" role="dialog" aria-labelledby="messageModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header" id="messageModalHeader">
+                <h5 class="modal-title" id="messageModalLabel">Message</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% for message in messages %}
+                <div class="message-item {% if message.tags %}{{ message.tags }}{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+    .message-item {
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+    .message-item.success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    .message-item.error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    .message-item.warning {
+        background-color: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeeba;
+    }
+    .message-item.info {
+        background-color: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+    }
+    .message-item.debug {
+        background-color: #e2e3e5;
+        color: #383d41;
+        border: 1px solid #d6d8db;
+    }
+    #messageModalHeader.success {
+        background-color: #28a745;
+        color: white;
+    }
+    #messageModalHeader.success .close {
+        color: white;
+    }
+    #messageModalHeader.error {
+        background-color: #dc3545;
+        color: white;
+    }
+    #messageModalHeader.error .close {
+        color: white;
+    }
+    #messageModalHeader.warning {
+        background-color: #ffc107;
+        color: #212529;
+    }
+    #messageModalHeader.warning .close {
+        color: #212529;
+    }
+    #messageModalHeader.info {
+        background-color: #17a2b8;
+        color: white;
+    }
+    #messageModalHeader.info .close {
+        color: white;
+    }
+</style>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" role="dialog" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: #dc3545; color: white;">
+                <h5 class="modal-title" id="deleteConfirmModalLabel">Confirm Delete</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: white;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteConfirmMessage">Are you sure you want to delete this item? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <a href="#" id="confirmDeleteBtn" class="btn btn-danger">Delete</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    {% if messages %}
+    // Get the first message tag to determine modal header color
+    var messageTags = [];
+    {% for message in messages %}
+        messageTags.push("{{ message.tags }}");
+    {% endfor %}
+    
+    // Set modal header color based on message type
+    var firstTag = messageTags[0];
+    if (firstTag.indexOf('success') !== -1) {
+        $('#messageModalHeader').addClass('success');
+        $('#messageModalLabel').text('Success');
+    } else if (firstTag.indexOf('error') !== -1) {
+        $('#messageModalHeader').addClass('error');
+        $('#messageModalLabel').text('Error');
+    } else if (firstTag.indexOf('warning') !== -1) {
+        $('#messageModalHeader').addClass('warning');
+        $('#messageModalLabel').text('Warning');
+    } else if (firstTag.indexOf('info') !== -1) {
+        $('#messageModalHeader').addClass('info');
+        $('#messageModalLabel').text('Information');
+    } else {
+        $('#messageModalLabel').text('Message');
+    }
+    
+    // Show the modal
+    $('#messageModal').modal('show');
+    {% endif %}
+});
+</script>
+
+<script>
+$(document).ready(function() {
+    // Handle delete confirmation modal
+    $('.delete-confirm').on('click', function(e) {
+        e.preventDefault();
+        var deleteUrl = $(this).attr('href');
+        var deleteMessage = $(this).data('delete-message') || 'Are you sure you want to delete this item? This action cannot be undone.';
+        
+        $('#deleteConfirmMessage').text(deleteMessage);
+        $('#confirmDeleteBtn').attr('href', deleteUrl);
+        $('#deleteConfirmModal').modal('show');
+    });
+});
+</script>
+
+<!-- Password Toggle Styles -->
+<style>
+    .password-input-wrapper {
+        position: relative;
+        display: inline-block;
+        width: 100%;
+    }
+    .password-input-wrapper input[type="password"],
+    .password-input-wrapper input[type="text"] {
+        padding-right: 40px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .password-toggle-icon {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #666;
+        z-index: 10;
+    }
+    .password-toggle-icon:hover {
+        color: #333;
+    }
+</style>
+
+<!-- Password Toggle JavaScript -->
+<script>
+function togglePassword(inputId, iconId) {
+    var passwordInput = document.getElementById(inputId);
+    var toggleIcon = document.getElementById(iconId);
+    
+    if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        toggleIcon.classList.remove("fa-eye");
+        toggleIcon.classList.add("fa-eye-slash");
+    } else {
+        passwordInput.type = "password";
+        toggleIcon.classList.remove("fa-eye-slash");
+        toggleIcon.classList.add("fa-eye");
+    }
+}
+
+$(document).ready(function() {
+    // Add toggle icons to all password inputs
+    $('input[type="password"]').each(function() {
+        var inputId = $(this).attr('id');
+        if (!inputId) {
+            // Generate a unique ID if not present
+            inputId = 'password_' + Math.random().toString(36).substr(2, 9);
+            $(this).attr('id', inputId);
+        }
+        
+        // Check if wrapper already exists
+        if (!$(this).parent().hasClass('password-input-wrapper')) {
+            $(this).wrap('<div class="password-input-wrapper"></div>');
+            $(this).after('<i class="fas fa-eye password-toggle-icon" id="' + inputId + '_icon" onclick="togglePassword(\'' + inputId + '\', \'' + inputId + '_icon\')"></i>');
+        }
+    });
+});
+</script>
+</body>
+</html>

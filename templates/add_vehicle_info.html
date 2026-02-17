@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+    <h2 style="text-align: center; color: #1e3c72;">Add Vehicle Info</h2>
+    
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div style="display: grid; gap: 15px;">
+            <div>
+                <label>Vehicle Number Plate</label>
+                <input type="text" name="vehicle_number_plate" placeholder="e.g., KA-01-AB-1234" required style="width: 100%; padding: 10px; margin-top: 5px;">
+            </div>
+            <div>
+                <label>Vehicle Model</label>
+                <input type="text" name="vehicle_model" placeholder="e.g., Toyota Innova" required style="width: 100%; padding: 10px; margin-top: 5px;">
+            </div>
+            <div>
+                <label>Vehicle Type</label>
+                <select name="vehicle_type" required style="width: 100%; padding: 10px; margin-top: 5px;">
+                    <option value="Car">Car</option>
+                    <option value="Bus">Bus</option>
+                    <option value="Lorry">Lorry</option>
+                    <option value="Auto">Auto</option>
+                    <option value="Scooty">Scooty</option>
+                    <option value="Bike">Bike</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div>
+                <label>Vehicle Image</label>
+                <input type="file" name="vehicle_image" accept="image/*" style="width: 100%; padding: 10px; margin-top: 5px;">
+            </div>
+        </div>
+        
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button type="submit" style="flex: 1; background: #1e3c72; color: white; padding: 12px; border: none; border-radius: 5px; cursor: pointer;">Save Vehicle Info</button>
+            <a href="{% url 'register_vehicle' %}" style="flex: 1; text-align: center; background: #6c757d; color: white; padding: 12px; text-decoration: none; border-radius: 5px;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

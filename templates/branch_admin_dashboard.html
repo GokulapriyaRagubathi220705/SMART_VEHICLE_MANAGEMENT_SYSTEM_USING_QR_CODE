@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+{% block title %}Branch Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+            <!-- Page Heading -->
+            <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                <h1 class="h3 mb-0 text-gray-800">Welcome, {{ admin_name }}!</h1>
+            </div>
+
+    <!-- Stats Cards Row -->
+    <div class="row">
+
+        <!-- Total Staff Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Security Staff</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_security_staff }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-shield fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registered Vehicles Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Registered Vehicles</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_vehicles }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-car fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Guest Count Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Guest Visits</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_guests }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-tag fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Entries Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Entries Today</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_entries_today }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-arrow-circle-down fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exits Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Exits Today</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_exits_today }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-arrow-circle-up fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transport Management Row -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-users mr-1"></i> Transport Management</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <a href="{% url 'branch_list_transport' %}" class="btn btn-primary btn-block">
+                                <i class="fas fa-list fa-2x mb-2"></i><br>
+                                Manage Transport Staff
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Entry/Exit Logs Tabs -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-list mr-1"></i> Entry/Exit Logs</h6>
+        </div>
+        <div class="card-body">
+            <ul class="nav nav-tabs" id="logTabs" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="vehicle-tab" data-toggle="tab" href="#vehicle" role="tab" aria-controls="vehicle" aria-selected="true">Vehicle Entry/Exit</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="guest-tab" data-toggle="tab" href="#guest" role="tab" aria-controls="guest" aria-selected="false">Guest Entry/Exit</a>
+                </li>
+            </ul>
+            <div class="tab-content" id="logTabsContent">
+                <!-- Vehicle Tab -->
+                <div class="tab-pane fade show active" id="vehicle" role="tabpanel" aria-labelledby="vehicle-tab">
+                    <!-- Vehicle Filter -->
+                    <div class="card bg-light mb-3 border-0">
+                        <div class="card-body py-2">
+                            <form method="GET" class="form-inline justify-content-between">
+                                <div class="d-flex align-items-center flex-wrap">
+                                    <label class="mr-2 font-weight-bold small text-gray-700">Start Date:</label>
+                                    <input type="date" name="start_date" id="start_date" class="form-control form-control-sm mr-1" value="{{ start_date }}">
+                                    <span class="mr-1 small">-</span>
+                                    <input type="date" name="end_date" id="end_date" class="form-control form-control-sm mr-3" value="{{ end_date }}">
+                                    <label class="mr-2 font-weight-bold small text-gray-700">Type:</label>
+                                    <select name="scan_type" class="form-control form-control-sm mr-3">
+                                        <option value="both" {% if scan_type_filter == 'both' or not scan_type_filter %}selected{% endif %}>Both</option>
+                                        <option value="entry" {% if scan_type_filter == 'entry' %}selected{% endif %}>Entry</option>
+                                        <option value="exit" {% if scan_type_filter == 'exit' %}selected{% endif %}>Exit</option>
+                                    </select>
+                                </div>
+                                <div class="mt-2 mt-md-0">
+                                    <button type="submit" class="btn btn-sm btn-primary shadow-sm"><i class="fas fa-filter fa-sm"></i> Apply Filter</button>
+                                    <a href="{% url 'branch_admin_dashboard' %}" class="btn btn-sm btn-secondary shadow-sm ml-1"><i class="fas fa-sync fa-sm"></i> Reset</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <!-- Vehicle Entry/Exit Logs -->
+                    <div class="row">
+                        {% if scan_type_filter != 'exit' %}
+                        <div class="{% if scan_type_filter == 'entry' %}col-12{% else %}col-6{% endif %} mb-3">
+                            <div class="card border-left-success h-100">
+                                <div class="card-header bg-success text-white py-2">
+                                    <h6 class="m-0 font-weight-bold"><i class="fas fa-arrow-down mr-1"></i> Entry Logs</h6>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                                        <table class="table table-sm table-striped mb-0" id="entryLogsTable">
+                                            <thead class="thead-light">
+                                                <tr>
+                                                    <th>Time</th>
+                                                    <th>Vehicle</th>
+                                                    <th>Type</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for log in entry_logs %}
+                                                <tr>
+                                                    <td>{{ log.timestamp|date:"H:i:s" }} <small class="text-muted">{{ log.timestamp|date:"d/m" }}</small></td>
+                                                    <td>{{ log.vehicle_number }}</td>
+                                                    <td><span class="badge badge-{% if log.vehicle_type == 'guest' %}warning{% else %}secondary{% endif %}">{{ log.vehicle_type|title }}</span></td>
+                                                </tr>
+                                                {% empty %}
+                                                <tr><td colspan="3" class="text-center text-muted">No entries found.</td></tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if scan_type_filter != 'entry' %}
+                        <div class="{% if scan_type_filter == 'exit' %}col-12{% else %}col-6{% endif %} mb-3">
+                            <div class="card border-left-danger h-100">
+                                <div class="card-header bg-danger text-white py-2">
+                                    <h6 class="m-0 font-weight-bold"><i class="fas fa-arrow-up mr-1"></i> Exit Logs</h6>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                                        <table class="table table-sm table-striped mb-0" id="exitLogsTable">
+                                            <thead class="thead-light">
+                                                <tr>
+                                                    <th>Time</th>
+                                                    <th>Vehicle</th>
+                                                    <th>Type</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for log in exit_logs %}
+                                                <tr>
+                                                    <td>{{ log.timestamp|date:"H:i:s" }} <small class="text-muted">{{ log.timestamp|date:"d/m" }}</small></td>
+                                                    <td>{{ log.vehicle_number }}</td>
+                                                    <td><span class="badge badge-{% if log.vehicle_type == 'guest' %}warning{% else %}secondary{% endif %}">{{ log.vehicle_type|title }}</span></td>
+                                                </tr>
+                                                {% empty %}
+                                                <tr><td colspan="3" class="text-center text-muted">No exits found.</td></tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <!-- Guest Tab -->
+                <div class="tab-pane fade" id="guest" role="tabpanel" aria-labelledby="guest-tab">
+                    <!-- Guest Filter -->
+                    <div class="card bg-light mb-3 border-0">
+                        <div class="card-body py-2">
+                            <form method="GET" class="form-inline justify-content-between">
+                                <div class="d-flex align-items-center flex-wrap">
+                                    <label class="mr-2 font-weight-bold small text-gray-700">Guest Date Range:</label>
+                                    <input type="date" name="guest_start_date" class="form-control form-control-sm mr-1" value="{{ guest_start_date }}">
+                                    <span class="mr-1 small">-</span>
+                                    <input type="date" name="guest_end_date" class="form-control form-control-sm mr-3" value="{{ guest_end_date }}">
+                                </div>
+                                <div class="mt-2 mt-md-0">
+                                    <button type="submit" class="btn btn-sm btn-warning shadow-sm"><i class="fas fa-filter fa-sm"></i> Filter Guests</button>
+                                    <a href="{% url 'branch_admin_dashboard' %}" class="btn btn-sm btn-secondary shadow-sm ml-1"><i class="fas fa-sync fa-sm"></i> Reset</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Search Input for Guest Logs -->
+                    <div class="mb-3">
+                        <input type="text" id="searchInputGuest" placeholder="Search guest logs..." class="form-control form-control-sm">
+                    </div>
+                    <!-- Guest Vehicles Table -->
+                    <div class="card shadow">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-warning"><i class="fas fa-user-tag mr-1"></i> Guest Vehicles</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                                <table class="table table-bordered table-hover" width="100%" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Vehicle No</th>
+                                            <th>Mobile</th>
+                                            <th>Purpose</th>
+                                            <th>Purpose Audio</th>
+                                            <th>Visit To</th>
+                                            <th>Entry Time</th>
+                                            <th>Exit Time</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for guest in guest_vehicles %}
+                                        <tr>
+                                            <td>{{ guest.name }}</td>
+                                            <td>{{ guest.vehicle_number_plate }}</td>
+                                            <td>{{ guest.mobile_number }}</td>
+                                            <td>{{ guest.purpose }}</td>
+                                            <td>
+                                                {% if guest.purpose_audio %}
+                                                    <audio controls>
+                                                        <source src="{{ guest.purpose_audio.url }}" type="audio/mpeg">
+                                                        Your browser does not support the audio element.
+                                                    </audio>
+                                                {% else %}
+                                                    <span class="text-muted">No Audio</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ guest.visit_to }}</td>
+                                            <td>{{ guest.entry_time|date:"H:i:s d/m" }}</td>
+                                            <td>
+                                                {% if guest.exit_time %}
+                                                    {{ guest.exit_time|date:"H:i:s d/m" }}
+                                                {% else %}
+                                                    <span class="badge badge-warning">Inside</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr><td colspan="8" class="text-center text-muted">No guest vehicles found.</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- jQuery Script for Search -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+    // Search for entry logs
+    $('#searchInputEntry').on('keyup', function() {
+        var value = $(this).val().toLowerCase();
+        $('#entryLogsTable tbody tr').filter(function() {
+            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        });
+    });
+
+    // Search for exit logs
+    $('#searchInputExit').on('keyup', function() {
+        var value = $(this).val().toLowerCase();
+        $('#exitLogsTable tbody tr').filter(function() {
+            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        });
+    });
+
+    // Search for guest logs
+    $('#searchInputGuest').on('keyup', function() {
+        var value = $(this).val().toLowerCase();
+        $('#guest-vehicles-table tbody tr').filter(function() {
+            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        });
+    });
+});
+</script>
+{% endblock %}

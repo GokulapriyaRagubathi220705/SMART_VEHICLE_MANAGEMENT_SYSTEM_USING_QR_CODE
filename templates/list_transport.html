@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Transport Staff List{% endblock %}
+
+{% block content %}
+<style>
+    .table-card {
+        background: white;
+        padding: 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .table-card h2 {
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    table thead {
+        background: #1e3c72;
+        color: white;
+    }
+
+    table th, table td {
+        padding: 12px;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    table tr:nth-child(even) {
+        background: #f4f6f9;
+    }
+
+    table tr:hover {
+        background: #e0e7ff;
+    }
+
+    .empty-msg {
+        text-align: center;
+        padding: 20px;
+        font-weight: bold;
+        color: gray;
+    }
+
+    /* ---------- ACTION BUTTONS ---------- */
+    .action-col {
+        white-space: nowrap;
+        text-align: center;
+    }
+
+    .icon-btn {
+        text-decoration: none;
+        font-size: 18px;
+        margin: 0 6px;
+        padding: 5px 7px;
+        border-radius: 4px;
+        transition: background 0.2s ease;
+        cursor: pointer;
+    }
+
+    .icon-btn.edit:hover {
+        background: #dbeafe;
+    }
+
+    .icon-btn.delete:hover {
+        background: #fee2e2;
+    }
+    
+    .message {
+        padding: 10px;
+        margin-bottom: 15px;
+        border-radius: 5px;
+    }
+    
+    .success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    
+    .error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+</style>
+
+<div class="table-card">
+    <h2>Transport Staff List</h2>
+
+    {% with role=request.session.admin_type|default:admin_type %}
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <table id="transport-staff-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                {% if role == 'org' %}<th>Branch</th>{% endif %}
+                <th>Created At</th>
+                <th style="text-align:center;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for staff in transport_staff %}
+            {% if role == 'org' or staff.branch.branch_id == request.session.branch_id or staff.branch.id == request.session.branch_id %}
+            <tr>
+                <td>{{ staff.name }}</td>
+                <td>{{ staff.email }}</td>
+                <td>{{ staff.phone_number }}</td>
+                {% if role == 'org' %}<td>{{ staff.branch.branch_name }}</td>{% endif %}
+                <td>
+                    {% if staff.created_at %}
+                        {{ staff.created_at|date:"Y-m-d H:i" }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+                <td class="action-col">
+                    <a href="{% url 'update_transport' staff.id %}"
+                       class="icon-btn edit"
+                       title="Edit">
+                        ✏️
+                    </a>
+                    <a href="{% url 'delete_transport' staff.id %}"
+                       class="icon-btn delete delete-confirm"
+                       title="Delete"
+                       data-delete-message="Are you sure you want to delete this staff member?">
+                        🗑️
+                    </a>
+                </td>
+            </tr>
+            {% endif %}
+            {% empty %}
+            <tr>
+                <td colspan="6" class="empty-msg">No transport staff found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endwith %}
+</div>
+<script>
+$(document).ready(function() {
+    $('#transport-staff-table').DataTable();
+});
+</script>
+
+{% endblock %}

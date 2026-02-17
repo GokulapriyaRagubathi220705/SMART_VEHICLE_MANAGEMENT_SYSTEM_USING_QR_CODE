@@ -1,0 +1,135 @@
+
+{% extends "base.html" %}
+{% block title %}Update Organization Admin{% endblock %}
+{% block content %}
+
+<style>
+.form-card {
+    width: 900px;
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    margin: 30px auto;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+input, select {
+    padding: 10px;
+    width: 100%;
+}
+button {
+    grid-column: span 2;
+    padding: 12px;
+    background: #1e3c72;
+    color: white;
+    border: none;
+    border-radius: 5px;
+}
+button:hover {
+    background: #16305c;
+}
+.password-info {
+    grid-column: span 2;
+    font-size: 13px;
+    color: #555;
+}
+.toast {
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+    color: white;
+}
+.toast.error { background: #e74c3c; }
+.toast.success { background: #2ecc71; }
+</style>
+
+{% for message in messages %}
+<div class="toast {{ message.tags }}">{{ message }}</div>
+{% endfor %}
+
+<div class="form-card">
+<h2>Update Organization Admin</h2>
+
+<form method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+
+<div class="grid">
+
+<input name="org_name" value="{{ org_data.org_name }}" placeholder="Organization Name" required>
+
+<input value="India" readonly>
+
+<select name="state" onchange="this.form.submit()" required>
+<option value="">Select State</option>
+{% for state in states %}
+<option value="{{ state }}" {% if state == org_data.state %}selected{% endif %}>
+    {{ state }}
+</option>
+{% endfor %}
+</select>
+
+<select name="district" required>
+<option value="">Select District</option>
+{% for d in districts %}
+<option value="{{ d }}" {% if d == org_data.district %}selected{% endif %}>
+    {{ d }}
+</option>
+{% endfor %}
+</select>
+
+<!-- ADDRESS -->
+<input name="address_line1"
+       value="{{ org_data.address_line1|default:'' }}"
+       placeholder="Address Line 1" required>
+
+<input name="address_line2"
+       value="{{ org_data.address_line2|default:'' }}"
+       placeholder="Address Line 2 (Optional)">
+
+<input name="pincode"
+       value="{{ org_data.pincode|default:'' }}"
+       placeholder="Pincode"
+       maxlength="6"
+       required>
+
+<input name="organisation_admin_name"
+       value="{{ org_data.organisation_admin_name }}"
+       placeholder="Admin Name" required>
+
+<input type="email" name="email"
+       value="{{ org_data.email }}"
+       placeholder="Email" required>
+
+<input name="phone_number"
+       value="{{ org_data.phone_number }}"
+       placeholder="Mobile Number"
+       maxlength="10" required>
+
+<div style="grid-column: span 2;">
+    <label><b>Update Logo (Optional)</b></label>
+    {% if org_data.logo %}
+    <div style="margin: 10px 0;">
+        <img src="{{ org_data.logo.url }}" alt="Current Logo" style="max-height: 120px; border: 1px solid #ccc; padding: 4px; border-radius: 4px;">
+    </div>
+    {% endif %}
+    <input type="file" name="org_logo" accept="image/*">
+</div>
+
+<input type="password" name="new_password" placeholder="New Password">
+<input type="password" name="confirm_password" placeholder="Confirm Password">
+
+<div class="password-info">
+Leave password fields empty if you don't want to change the password.
+</div>
+
+<button type="submit">Update</button>
+
+</div>
+</form>
+</div>
+
+{% endblock %}

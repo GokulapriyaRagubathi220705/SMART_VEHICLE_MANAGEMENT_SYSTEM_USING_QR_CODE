@@ -1,0 +1,150 @@
+
+{% extends "branch_base.html" %}
+{% block title %}Create Staff{% endblock %}
+
+{% block content %}
+<style>
+.form-card {
+    max-width: 900px;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    margin: 20px auto;
+}
+.grid { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 15px; 
+}
+.full-width {
+    grid-column: span 2;
+}
+input, select { 
+    width: 100%; 
+    padding: 10px; 
+    border-radius: 5px; 
+    border: 1px solid #ccc; 
+}
+button {
+    padding: 12px; 
+    background: #1e3c72; 
+    color: white; 
+    border: none;
+    border-radius: 6px; 
+    font-size: 16px; 
+    cursor: pointer; 
+    margin-top: 15px; 
+    width: 100%;
+}
+button:hover { 
+    background: #16305c; 
+}
+.message { 
+    padding: 10px; 
+    margin-bottom: 15px; 
+    border-radius: 5px; 
+}
+.success { 
+    background: #d4edda; 
+    color: #155724; 
+    border: 1px solid #c3e6cb; 
+}
+.error { 
+    background: #f8d7da; 
+    color: #721c24; 
+    border: 1px solid #f5c6cb; 
+}
+.info-box {
+    background: #e8f4fd;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    border-left: 4px solid #1e3c72;
+}
+</style>
+
+<div class="form-card">
+    <h2>Create Staff Member</h2>
+    
+    <div class="info-box">
+        <strong>Branch:</strong> 
+        {% for branch in branches %}
+            {{ branch.branch_name }} ({{ branch.branch_id }})
+        {% endfor %}
+    </div>
+
+    {% for message in messages %}
+    <div class="message {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="grid">
+            <div>
+                <label>Staff Name *</label>
+                <input type="text" name="staff_name" 
+                       value="{{ form_data.staff_name|default:'' }}" 
+                       placeholder="Enter staff name" required>
+            </div>
+
+            <div>
+                <label>Role *</label>
+                <select name="role" required>
+                    <option value="">-- Select Role --</option>
+                    <option value="security" 
+                            {% if form_data.role == 'security' %}selected{% endif %}>
+                        Security Staff
+                    </option>
+                    <option value="transport" 
+                            {% if form_data.role == 'transport' %}selected{% endif %}>
+                        Transport Staff
+                    </option>
+                </select>
+            </div>
+
+            <!-- Hidden field for branch (branch admin can only create in their own branch) -->
+            {% for branch in branches %}
+            {% if forloop.first %}
+            <input type="hidden" name="branch_id" value="{{ branch.id }}">
+            {% endif %}
+            {% endfor %}
+
+            <div>
+                <label>Email *</label>
+                <input type="email" name="email" 
+                       value="{{ form_data.email|default:'' }}" 
+                       placeholder="staff@example.com" required>
+            </div>
+
+            <div>
+                <label>Phone Number *</label>
+                <input type="text" name="phone_number" 
+                       value="{{ form_data.phone_number|default:'' }}" 
+                       placeholder="10-digit number" pattern="\d{10}" required>
+            </div>
+
+            <div>
+                <label>Password *</label>
+                <input type="password" name="password" 
+                       placeholder="Enter password" required>
+                <small style="color: #666; font-size: 12px; display: block; margin-top: 5px;">
+                    Must be 8 characters with at least one letter, one number, and one special character
+                </small>
+            </div>
+
+            <div class="full-width">
+                <label>Profile Picture (Optional)</label>
+                <input type="file" name="profile_picture" accept="image/*">
+            </div>
+        </div>
+
+        <!-- Hidden fields for branch admin -->
+        <input type="hidden" name="created_by_type" value="3">
+        <input type="hidden" name="created_by_id" value="{{ request.session.branch_id }}">
+
+        <button type="submit">Create Staff</button>
+    </form>
+</div>
+{% endblock %}

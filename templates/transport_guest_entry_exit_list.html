@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Guest Vehicle Reports</h1>
+        <a href="{% url 'transport_dashboard' %}" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+             <i class="fas fa-arrow-left fa-sm text-white-50"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Filter Options</h6>
+        </div>
+        <div class="card-body">
+            <form method="GET" id="filterForm" class="form-inline">
+                <div class="form-group mr-3">
+                    <label for="start_date" class="mr-2">Start Date:</label>
+                    <input type="date" class="form-control" name="start_date" value="{{ start_date|default:'' }}">
+                </div>
+
+                <div class="form-group mr-3">
+                    <label for="end_date" class="mr-2">End Date:</label>
+                    <input type="date" class="form-control" name="end_date" value="{{ end_date|default:'' }}">
+                </div>
+
+                <button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i> Apply Filter</button>
+                <a href="{% url 'transport_guest_reports' %}" class="btn btn-secondary ml-2"><i class="fas fa-sync"></i> Reset</a>
+            </form>
+        </div>
+    </div>
+
+
+
+    <!-- Table Section -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Guest Vehicle Logs</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="guestDataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Timestamp</th>
+                            <th>Vehicle Number</th>
+                            <th>Scan Type</th>
+                            <th>Notes</th>
+                            <th>Purpose Audio</th>
+                            <th>Total Hours Inside</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ log.timestamp|date:"d M Y, h:i A" }}</td>
+                            <td><span class="fw-bold">{{ log.vehicle_number }}</span></td>
+                            <td>
+                                {% if log.scan_type == 'entry' %}
+                                    <span class="badge bg-success">Entry</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Exit</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ log.notes|default:"-" }}</td>
+                            <td>
+                                {% if log.audio_note %}
+                                    <audio controls>
+                                        <source src="{{ log.audio_note.url }}" type="audio/mpeg">
+                                        Your browser does not support the audio element.
+                                    </audio>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>{{ log.duration_hours|default:"-" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td class="text-center py-4 text-muted" colspan="6">
+                                <i class="fas fa-inbox fa-2x mb-2"></i><br>
+                                No guest vehicle logs found for the selected criteria.
+                            </td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleDateInputs() {
+    const specificDateGroup = document.getElementById('specificDateGroup');
+    const rangeDateGroup = document.getElementById('rangeDateGroup');
+    const specificRadio = document.getElementById('option1');
+    const rangeRadio = document.getElementById('option2');
+
+    if (specificRadio.checked) {
+        specificDateGroup.style.display = 'block';
+        rangeDateGroup.style.display = 'none';
+    } else {
+        specificDateGroup.style.display = 'none';
+        rangeDateGroup.style.display = 'block';
+    }
+}
+
+// Initialize toggle on page load
+document.addEventListener('DOMContentLoaded', function() {
+    toggleDateInputs();
+
+    // Initialize DataTable
+    $('#guestDataTable').DataTable({
+        "paging": true,
+        "searching": true,
+        "ordering": true,
+        "info": true,
+        "lengthChange": true,
+        "pageLength": 10,
+        "language": {
+            "search": "Search logs:",
+            "lengthMenu": "Show _MENU_ entries per page",
+            "info": "Showing _START_ to _END_ of _TOTAL_ entries",
+            "infoEmpty": "No entries available",
+            "zeroRecords": "No matching records found"
+        }
+    });
+});
+</script>
+
+{% endblock %}

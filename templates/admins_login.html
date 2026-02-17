@@ -1,0 +1,285 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Login</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+
+            background: url("{% static 'admin_login.png' %}") no-repeat center center fixed;
+            background-size: cover;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.95);
+            width: 350px;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .password-wrapper input {
+            margin-bottom: 0;
+            padding-right: 40px;
+            box-sizing: border-box;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+            z-index: 2;
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 10px;
+            background: #2a5298;
+            border: none;
+            color: white;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .login-box button:hover {
+            background: #1e3c72;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-box">
+    <h2>Admin Login</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+        <input type="text" name="username" placeholder="Admin Name" required>
+        <div class="password-wrapper">
+            <input type="password" name="password" id="id_password" placeholder="Password" required>
+            <i class="fas fa-eye toggle-password" onclick="togglePassword('id_password', this)"></i>
+        </div>
+        <button type="submit">Login</button>
+    </form>
+
+    <div class="forgot-password">
+        <a href="#" onclick="forgotPassword()">Forgot Password?</a>
+    </div>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotPasswordModal" class="modal" style="display: none; position: fixed; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4);">
+        <div class="modal-content" style="background-color: #fefefe; margin: 15% auto; padding: 20px; border: 1px solid #888; width: 80%; max-width: 400px; border-radius: 10px;">
+            <span class="close" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
+            <h3 style="text-align: center; margin-bottom: 20px;">Forgot Password</h3>
+
+            <div id="step1">
+                <input type="email" id="emailInput" placeholder="Enter your email address" style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 5px; border: 1px solid #ccc;">
+                <button onclick="sendOTP()" style="width: 100%; padding: 10px; background: #2a5298; border: none; color: white; border-radius: 5px; cursor: pointer;">Send OTP</button>
+            </div>
+
+            <div id="step2" style="display: none;">
+                <input type="text" id="otpInput" placeholder="Enter OTP" style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 5px; border: 1px solid #ccc;">
+                <button onclick="verifyOTP()" style="width: 100%; padding: 10px; background: #2a5298; border: none; color: white; border-radius: 5px; cursor: pointer;">Verify OTP</button>
+            </div>
+
+            <div id="step3" style="display: none;">
+                <p style="text-align: center; margin-bottom: 15px;">Password must be exactly 8 characters with at least one letter, one number, and one special character.</p>
+                <input type="password" id="newPasswordInput" placeholder="New Password" style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 5px; border: 1px solid #ccc;">
+                <input type="password" id="confirmPasswordInput" placeholder="Re-enter New Password" style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 5px; border: 1px solid #ccc;">
+                <button onclick="resetPassword()" style="width: 100%; padding: 10px; background: #2a5298; border: none; color: white; border-radius: 5px; cursor: pointer;">Reset Password</button>
+            </div>
+
+            <div id="message" style="text-align: center; margin-top: 15px;"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentEmail = '';
+
+        function togglePassword(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+
+        function forgotPassword() {
+            document.getElementById('forgotPasswordModal').style.display = 'block';
+            document.getElementById('step1').style.display = 'block';
+            document.getElementById('step2').style.display = 'none';
+            document.getElementById('step3').style.display = 'none';
+            document.getElementById('message').textContent = '';
+        }
+
+        function sendOTP() {
+            const email = document.getElementById('emailInput').value;
+            if (!email) {
+                document.getElementById('message').textContent = 'Please enter your email.';
+                return;
+            }
+
+            currentEmail = email;
+
+            fetch('/forgot-password/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({ email: email })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('message').textContent = 'OTP sent to your email. Please check your inbox.';
+                    document.getElementById('step1').style.display = 'none';
+                    document.getElementById('step2').style.display = 'block';
+                } else {
+                    document.getElementById('message').textContent = data.message || 'Email not found in our records.';
+                }
+            });
+        }
+
+        function verifyOTP() {
+            const otp = document.getElementById('otpInput').value;
+            if (!otp) {
+                document.getElementById('message').textContent = 'Please enter the OTP.';
+                return;
+            }
+
+            fetch('/verify-otp/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({ email: currentEmail, otp: otp })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('message').textContent = 'OTP verified successfully.';
+                    document.getElementById('step2').style.display = 'none';
+                    document.getElementById('step3').style.display = 'block';
+                } else {
+                    document.getElementById('message').textContent = 'Invalid OTP.';
+                }
+            });
+        }
+
+        function resetPassword() {
+            const newPassword = document.getElementById('newPasswordInput').value;
+            const confirmPassword = document.getElementById('confirmPasswordInput').value;
+
+            if (!newPassword || !confirmPassword) {
+                document.getElementById('message').textContent = 'Please fill all fields.';
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                document.getElementById('message').textContent = 'Passwords do not match.';
+                return;
+            }
+
+            if (newPassword.length !== 8) {
+                document.getElementById('message').textContent = 'Password must be exactly 8 characters.';
+                return;
+            }
+
+            const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&]).{8}$/;
+            if (!passwordRegex.test(newPassword)) {
+                document.getElementById('message').textContent = 'Password must include at least one letter, one number, and one special character.';
+                return;
+            }
+
+            fetch('/reset-password/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({ email: currentEmail, otp: document.getElementById('otpInput').value, new_password: newPassword })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('message').textContent = 'Password reset successfully. Redirecting to login...';
+                    setTimeout(() => {
+                        document.getElementById('forgotPasswordModal').style.display = 'none';
+                        window.location.reload();
+                    }, 2000);
+                } else {
+                    document.getElementById('message').textContent = data.message || 'Error resetting password.';
+                }
+            });
+        }
+
+        // Close modal when clicking the close button
+        document.querySelector('.close').onclick = function() {
+            document.getElementById('forgotPasswordModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('forgotPasswordModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+    <h2 style="text-align: center; color: #1e3c72;">Edit Vehicle</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div style="display: grid; gap: 15px;">
+            <div>
+                <label>Vehicle Number Plate</label>
+                <input type="text" name="vehicle_number_plate" value="{{ vehicle.vehicle_number_plate }}" required style="width: 100%; padding: 10px; margin-top: 5px;">
+            </div>
+            <div>
+                <label>Vehicle Model</label>
+                <input type="text" name="vehicle_model" value="{{ vehicle.vehicle_model }}" required style="width: 100%; padding: 10px; margin-top: 5px;">
+            </div>
+            <div>
+                <label>Vehicle Type</label>
+                <select name="vehicle_type" required style="width: 100%; padding: 10px; margin-top: 5px;">
+                    <option value="Car" {% if vehicle.vehicle_type == 'Car' %}selected{% endif %}>Car</option>
+                    <option value="Truck" {% if vehicle.vehicle_type == 'Truck' %}selected{% endif %}>Truck</option>
+                    <option value="Bike" {% if vehicle.vehicle_type == 'Bike' %}selected{% endif %}>Bike</option>
+                    <option value="Bus" {% if vehicle.vehicle_type == 'Bus' %}selected{% endif %}>Bus</option>
+                </select>
+            </div>
+            <div>
+                <label>Vehicle Image</label>
+                {% if vehicle.vehicle_image %}
+                    <img src="{{ vehicle.vehicle_image.url }}" alt="Vehicle" width="100" height="100" style="margin-bottom: 10px;">
+                {% endif %}
+                <input type="file" name="vehicle_image" accept="image/*" style="width: 100%; padding: 10px; margin-top: 5px;">
+            </div>
+        </div>
+
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button type="submit" style="flex: 1; background: #1e3c72; color: white; padding: 12px; border: none; border-radius: 5px; cursor: pointer;">Update Vehicle</button>
+            <a href="{% url 'transport_vehicles' %}" style="flex: 1; text-align: center; background: #6c757d; color: white; padding: 12px; text-decoration: none; border-radius: 5px;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

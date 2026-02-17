@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Vehicle Entry/Exit Logs{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4 text-dark">Vehicle Entry & Exit Logs</h2>
+
+    <!-- Filter Section -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Start Date</label>
+                    <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">End Date</label>
+                    <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-filter"></i> Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabs for Entry and Exit Logs -->
+    <ul class="nav nav-tabs" id="logsTabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" id="entry-tab" data-toggle="tab" href="#entry" role="tab" aria-controls="entry" aria-selected="true">
+                <i class="fas fa-sign-in-alt"></i> Entry Logs
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="exit-tab" data-toggle="tab" href="#exit" role="tab" aria-controls="exit" aria-selected="false">
+                <i class="fas fa-sign-out-alt"></i> Exit Logs
+            </a>
+        </li>
+    </ul>
+    <div class="tab-content" id="logsTabsContent">
+        <!-- Entry Logs Tab -->
+        <div class="tab-pane fade show active" id="entry" role="tabpanel" aria-labelledby="entry-tab">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-sign-in-alt"></i> Entry Logs</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0" id="entry-logs-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Timestamp</th>
+                                    <th>Vehicle Number</th>
+                                    <th>Vehicle Type</th>
+                                    <th>Total Hours Inside</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in entry_logs %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ log.timestamp|date:"d M Y, h:i A" }}</td>
+                                    <td><span class="fw-bold">{{ log.vehicle_number }}</span></td>
+                                    <td>
+                                        {% if log.vehicle_type == 'registered' %}
+                                            <span class="badge bg-info text-dark">Registered</span>
+                                        {% elif log.vehicle_type == 'guest' %}
+                                            <span class="badge bg-warning text-dark">Guest</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Unregistered</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ log.duration_hours|default:"-" }}</td>
+                                    <td>{{ log.notes|default:"-" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">
+                                        <i class="fas fa-inbox fa-2x mb-2"></i><br>
+                                        No entry logs found for the selected criteria.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Exit Logs Tab -->
+        <div class="tab-pane fade" id="exit" role="tabpanel" aria-labelledby="exit-tab">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="fas fa-sign-out-alt"></i> Exit Logs</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0" id="exit-logs-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Timestamp</th>
+                                    <th>Vehicle Number</th>
+                                    <th>Vehicle Type</th>
+                                    <th>Total Hours Inside</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in exit_logs %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ log.timestamp|date:"d M Y, h:i A" }}</td>
+                                    <td><span class="fw-bold">{{ log.vehicle_number }}</span></td>
+                                    <td>
+                                        {% if log.vehicle_type == 'registered' %}
+                                            <span class="badge bg-info text-dark">Registered</span>
+                                        {% elif log.vehicle_type == 'guest' %}
+                                            <span class="badge bg-warning text-dark">Guest</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Unregistered</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ log.duration_hours|default:"-" }}</td>
+                                    <td>{{ log.notes|default:"-" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">
+                                        <i class="fas fa-inbox fa-2x mb-2"></i><br>
+                                        No exit logs found for the selected criteria.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('#entry-logs-table').DataTable();
+    $('#exit-logs-table').DataTable();
+});
+</script>
+{% endblock %}

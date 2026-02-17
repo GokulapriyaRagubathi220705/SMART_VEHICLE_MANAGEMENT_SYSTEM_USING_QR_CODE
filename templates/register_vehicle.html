@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+    <h2 style="text-align: center; color: #1e3c72; margin-bottom: 25px;">Final Vehicle Registration</h2>
+
+    {% if admin_type == "transport" or request.GET.transport_id %}
+    <!-- Quick Links to Add Data -->
+    <div style="display: flex; gap: 10px; margin-bottom: 20px; justify-content: center;">
+        <a href="{% url 'add_owner' %}{% if request.GET.transport_id %}?transport_id={{ request.GET.transport_id }}{% endif %}" style="padding: 8px 15px; background: #28a745; color: white; text-decoration: none; border-radius: 5px; font-size: 14px;">+ Add Owner</a>
+        <a href="{% url 'add_driver' %}{% if request.GET.transport_id %}?transport_id={{ request.GET.transport_id }}{% endif %}" style="padding: 8px 15px; background: #17a2b8; color: white; text-decoration: none; border-radius: 5px; font-size: 14px;">+ Add Driver</a>
+        <a href="{% url 'add_vehicle_info' %}{% if request.GET.transport_id %}?transport_id={{ request.GET.transport_id }}{% endif %}" style="padding: 8px 15px; background: #ffc107; color: black; text-decoration: none; border-radius: 5px; font-size: 14px;">+ Add Vehicle Info</a>
+    </div>
+    {% endif %}
+
+    {% if messages %}
+        {% for message in messages %}
+            <div style="padding: 10px; margin-bottom: 15px; background: #d4edda; color: #155724; border-radius: 5px;">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        {% if request.GET.transport_id %}
+        <input type="hidden" name="transport_id" value="{{ request.GET.transport_id }}">
+        {% endif %}
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            
+            <!-- Select Owner -->
+            <div>
+                <label style="font-weight: bold;">Select Vehicle Owner</label>
+                <select name="owner_id" required style="width: 100%; padding: 10px; margin-top: 5px;">
+                    <option value="">-- Choose Owner --</option>
+                    {% for owner in owners %}
+                    <option value="{{ owner.id }}">{{ owner.owner_name }} ({{ owner.mobile_number }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Select Driver -->
+            <div id="driverField">
+                <label style="font-weight: bold;">Select Driver <span id="driverRequired" style="color: red;">*</span></label>
+                <select name="driver_id" id="driverSelect" style="width: 100%; padding: 10px; margin-top: 5px;">
+                    <option value="">-- Choose Driver --</option>
+                    {% for driver in drivers %}
+                    <option value="{{ driver.id }}" {% if driver.is_assigned %}disabled{% endif %}>{{ driver.driver_name }} ({{ driver.mobile_number }}){% if driver.is_assigned %} - Already Assigned{% endif %}</option>
+                    {% endfor %}
+                </select>
+                <small id="driverNote" style="color: #666;">Driver is required for commercial vehicles.</small>
+            </div>
+
+            <!-- Select Vehicle Info -->
+            <div>
+                <label style="font-weight: bold;">Select Vehicle (Number Plate)</label>
+                <select name="vehicle_info_id" required style="width: 100%; padding: 10px; margin-top: 5px;">
+                    <option value="">-- Choose Vehicle --</option>
+                    {% for info in vehicle_infos %}
+                    <option value="{{ info.id }}">{{ info.vehicle_number_plate }} - {{ info.vehicle_model }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Purpose -->
+            <div>
+                <label style="font-weight: bold;">Purpose</label>
+                <select name="purpose" id="purposeSelect" required style="width: 100%; padding: 10px; margin-top: 5px;" onchange="toggleCommercialFields()">
+                    <option value="Personal">Personal</option>
+                    <option value="Commercial">Commercial</option>
+                </select>
+            </div>
+
+            <!-- Commercial Fields (Hidden by default) -->
+            <div id="commercialFields" style="display: none; grid-column: span 2; background: #f8f9fa; padding: 15px; border-radius: 5px; border: 1px solid #ddd;">
+                <h4 style="margin-top: 0; color: #1e3c72;">Commercial Vehicle Details</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div style="grid-column: span 2;">
+                        <label style="font-weight: bold;">Route / Travel Areas</label>
+                        <textarea name="route" rows="2" style="width: 100%; padding: 10px; margin-top: 5px;" placeholder="Enter allowed route or areas..."></textarea>
+                    </div>
+                    <div>
+                        <label style="font-weight: bold;">Allowed Entry Time</label>
+                        <input type="time" name="entry_time" style="width: 100%; padding: 10px; margin-top: 5px;">
+                    </div>
+                    <div>
+                        <label style="font-weight: bold;">Allowed Exit Time</label>
+                        <input type="time" name="exit_time" style="width: 100%; padding: 10px; margin-top: 5px;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manual QR Text -->
+            <div style="grid-column: span 2;">
+                <label style="font-weight: bold;">Generate QR Code (Enter Text)</label>
+                <input type="text" name="qr_text" placeholder="Enter text to convert to QR Code (e.g., Vehicle Number + Secret)" required style="width: 100%; padding: 10px; margin-top: 5px;">
+                <small style="color: #666;">This text will be converted into a QR code automatically upon registration.</small>
+            </div>
+        </div>
+
+        <button type="submit" style="background: #1e3c72; color: white; padding: 15px; border: none; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 25px; font-size: 18px;">Register & Generate QR</button>
+    </form>
+</div>
+
+<script>
+    function toggleCommercialFields() {
+        var purpose = document.getElementById("purposeSelect").value;
+        var fields = document.getElementById("commercialFields");
+        var driverSelect = document.getElementById("driverSelect");
+        var driverRequired = document.getElementById("driverRequired");
+        var driverNote = document.getElementById("driverNote");
+
+        if (purpose === "Commercial") {
+            fields.style.display = "block";
+            driverSelect.required = true;
+            driverRequired.style.display = "inline";
+            driverNote.style.display = "block";
+        } else {
+            fields.style.display = "none";
+            driverSelect.required = false;
+            driverRequired.style.display = "none";
+            driverNote.style.display = "none";
+        }
+    }
+
+    // Initialize on page load
+    document.addEventListener("DOMContentLoaded", function() {
+        toggleCommercialFields();
+    });
+</script>
+{% endblock %}

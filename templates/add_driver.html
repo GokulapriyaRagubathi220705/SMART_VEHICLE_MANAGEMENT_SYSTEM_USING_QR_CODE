@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+    <h2 style="text-align: center; color: #1e3c72;">Add Driver</h2>
+    
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div style="display: grid; gap: 15px;">
+            <div>
+                <label>Driver Name</label>
+                <input type="text" name="driver_name" required style="width: 100%; padding: 10px; margin-top: 5px;">
+            </div>
+            <div>
+                <label>Mobile Number</label>
+                <input type="text" name="mobile_number" pattern="\d{10}" required style="width: 100%; padding: 10px; margin-top: 5px;">
+            </div>
+            <div>
+                <label>Email</label>
+                <input type="email" name="email" required style="width: 100%; padding: 10px; margin-top: 5px;">
+            </div>
+            <div>
+                <label>License Image</label>
+                <input type="file" name="license_image" accept="image/*" required style="width: 100%; padding: 10px; margin-top: 5px;">
+            </div>
+            <div>
+                <label>Driver Image</label>
+                <input type="file" name="driver_image" accept="image/*" style="width: 100%; padding: 10px; margin-top: 5px;">
+            </div>
+        </div>
+        
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button type="submit" style="flex: 1; background: #1e3c72; color: white; padding: 12px; border: none; border-radius: 5px; cursor: pointer;">Save Driver</button>
+            <a href="{% url 'register_vehicle' %}" style="flex: 1; text-align: center; background: #6c757d; color: white; padding: 12px; text-decoration: none; border-radius: 5px;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h3 mb-4 text-gray-800">Late Entry/Exit Reports</h1>
+
+    <!-- Filter Section -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Filter Options</h6>
+        </div>
+        <div class="card-body">
+            <form method="GET" id="filterForm" class="form-inline">
+                <div class="form-group mr-3">
+                    <label for="start_date" class="mr-2">Start Date:</label>
+                    <input type="date" class="form-control" name="start_date" value="{{ start_date|default:'' }}">
+                </div>
+
+                <div class="form-group mr-3">
+                    <label for="end_date" class="mr-2">End Date:</label>
+                    <input type="date" class="form-control" name="end_date" value="{{ end_date|default:'' }}">
+                </div>
+
+                <button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i> Apply Filter</button>
+                <a href="{% url 'transport_late_reports' %}" class="btn btn-secondary ml-2"><i class="fas fa-sync"></i> Reset</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Late Reports List -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Late Entry/Exit List</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Vehicle Number</th>
+                            <th>Scan Type</th>
+                            <th>Timestamp</th>
+                            <th>Allowed Time</th>
+                            <th>Notes</th>
+                            <th>Voice Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in late_logs %}
+                        <tr>
+                            <td>{{ log.vehicle_number }}</td>
+                            <td>
+                                <span class="badge badge-{% if log.scan_type == 'entry' %}success{% else %}danger{% endif %}">
+                                    {{ log.scan_type|upper }}
+                                </span>
+                            </td>
+                            <td>{{ log.timestamp|date:"Y-m-d H:i" }}</td>
+                            <td>{{ log.allowed_time|time:"H:i" }}</td>
+                            <td>{{ log.notes|default:"-" }}</td>
+                            <td>
+                                {% if log.audio_note %}
+                                <audio controls src="{{ log.audio_note.url }}" style="height: 30px; width: 200px;"></audio>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center">No late entries/exits found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Initialize DataTable
+    $(document).ready(function() {
+        $('#dataTable').DataTable({
+            "pageLength": 10,
+            "lengthMenu": [5, 10, 25, 50, 100],
+            "searching": true,
+            "ordering": true,
+            "info": true,
+            "paging": true,
+            "responsive": true
+        });
+    });
+</script>
+{% endblock %}

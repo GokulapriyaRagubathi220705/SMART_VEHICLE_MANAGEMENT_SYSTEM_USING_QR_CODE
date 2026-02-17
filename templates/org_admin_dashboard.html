@@ -1,0 +1,348 @@
+ {% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Welcome, {{ admin_name }}!</h1>
+        <span class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+            <i class="fas fa-calendar fa-sm text-white-50"></i> Today: {% now "M d, Y" %}
+        </span>
+    </div>
+
+    <!-- Analytics Cards -->
+    <div class="row">
+        <!-- Total Branches -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Branches</div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">{{ total_branches }}</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-code-branch fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Total Staff -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Total Staff</div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">{{ total_staff }}</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-users fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Total Vehicles -->
+        <div class="col-xl-2 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Vehicles</div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">{{ total_vehicles }}</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-car fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Entries Today -->
+        <div class="col-xl-2 col-md-6 mb-4">
+            <div class="card border-left-secondary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-secondary text-uppercase mb-1">Entries (Today)</div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">{{ total_entries_today }}</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-arrow-down fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Exits Today -->
+        <div class="col-xl-2 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Exits (Today)</div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">{{ total_exits_today }}</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-arrow-up fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Branch Hierarchy -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Branch Details</h6>
+        </div>
+        <div class="card-body">
+            <div class="accordion" id="branchAccordion">
+                {% for branch_item in branch_hierarchy %}
+                <div class="card mb-2 border-left-info">
+                    <div class="card-header bg-white" id="headingBranch{{ branch_item.obj.id }}">
+                        <h2 class="mb-0">
+                            <button class="btn btn-link btn-block text-left collapsed" type="button" data-toggle="collapse" data-target="#collapseBranch{{ branch_item.obj.id }}" aria-expanded="false" aria-controls="collapseBranch{{ branch_item.obj.id }}">
+                                <i class="fas fa-code-branch mr-2"></i> {{ branch_item.obj.branch_name }}
+                                <span class="float-right text-muted" style="font-size: 0.9rem;">
+                                    <i class="fas fa-users"></i> {{ branch_item.staff_count }} Staff | 
+                                    <i class="fas fa-car"></i> {{ branch_item.vehicle_count }} Vehicles |
+                                    <i class="fas fa-list"></i> {{ branch_item.log_count }} Logs
+                                </span>
+                            </button>
+                        </h2>
+                    </div>
+                    <div id="collapseBranch{{ branch_item.obj.id }}" class="collapse" aria-labelledby="headingBranch{{ branch_item.obj.id }}" data-parent="#branchAccordion">
+                        <div class="card-body">
+                            
+                            <!-- Tabs for Branch Details -->
+                            <ul class="nav nav-tabs" id="branchTab{{ branch_item.obj.id }}" role="tablist">
+                                <li class="nav-item">
+                                    <a class="nav-link active" id="staff-tab-{{ branch_item.obj.id }}" data-toggle="tab" href="#staff-{{ branch_item.obj.id }}" role="tab" aria-controls="staff" aria-selected="true">Staff List</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="logs-tab-{{ branch_item.obj.id }}" data-toggle="tab" href="#logs-{{ branch_item.obj.id }}" role="tab" aria-controls="logs" aria-selected="false">Entry/Exit Logs</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="guests-tab-{{ branch_item.obj.id }}" data-toggle="tab" href="#guests-{{ branch_item.obj.id }}" role="tab" aria-controls="guests" aria-selected="false">Guest Vehicles</a>
+                                </li>
+                            </ul>
+                            
+                            <div class="tab-content p-3 border border-top-0" id="branchTabContent{{ branch_item.obj.id }}">
+                                <!-- Staff Tab -->
+                                <div class="tab-pane fade show active" id="staff-{{ branch_item.obj.id }}" role="tabpanel" aria-labelledby="staff-tab-{{ branch_item.obj.id }}">
+                                    {% if branch_item.staff %}
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Name</th>
+                                                    <th>Role</th>
+                                                    <th>Phone</th>
+                                                    <th>Email</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for staff in branch_item.staff %}
+                                                <tr>
+                                                    <td>{{ staff.name }}</td>
+                                                    <td><span class="badge badge-{% if staff.role == 'security' %}warning{% else %}info{% endif %}">{{ staff.role|title }}</span></td>
+                                                    <td>{{ staff.phone_number }}</td>
+                                                    <td>{{ staff.email }}</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% else %}
+                                    <p class="text-muted">No staff members found.</p>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Logs Tab -->
+                                <div class="tab-pane fade" id="logs-{{ branch_item.obj.id }}" role="tabpanel" aria-labelledby="logs-tab-{{ branch_item.obj.id }}">
+
+                                    <!-- Filter Form Inside Branch Logs -->
+                                    <div class="card bg-light mb-3 border-0">
+                                        <div class="card-body py-2">
+                                            <form method="GET" class="form-inline justify-content-between">
+                                                <div class="d-flex align-items-center flex-wrap">
+                                                    <label class="mr-2 font-weight-bold small text-gray-700">Date Range:</label>
+                                                    <input type="date" name="start_date" class="form-control form-control-sm mr-1" value="{{ start_date }}">
+                                                    <span class="mr-1 small">-</span>
+                                                    <input type="date" name="end_date" class="form-control form-control-sm mr-3" value="{{ end_date }}">
+
+                                                    <label class="mr-2 font-weight-bold small text-gray-700">Type:</label>
+                                                    <select name="scan_type" class="form-control form-control-sm mr-3">
+                                                        <option value="both" {% if scan_type_filter == 'both' or not scan_type_filter %}selected{% endif %}>Both</option>
+                                                        <option value="entry" {% if scan_type_filter == 'entry' %}selected{% endif %}>Entry</option>
+                                                        <option value="exit" {% if scan_type_filter == 'exit' %}selected{% endif %}>Exit</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mt-2 mt-md-0">
+                                                    <button type="submit" class="btn btn-sm btn-primary shadow-sm"><i class="fas fa-filter fa-sm"></i> Apply Filter</button>
+                                                    <a href="{% url 'org_admin_dashboard' %}" class="btn btn-sm btn-secondary shadow-sm ml-1"><i class="fas fa-sync fa-sm"></i> Reset</a>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    <!-- Search Input for Logs -->
+                                    <div class="mb-3">
+                                        <input type="text" id="searchInputLogs{{ branch_item.obj.id }}" placeholder="Search logs..." class="form-control form-control-sm">
+                                    </div>
+
+                                    <div class="row">
+                                        <!-- Entry Logs Box -->
+                                        {% if scan_type_filter != 'exit' %}
+                                        <div class="{% if scan_type_filter == 'entry' %}col-lg-12{% else %}col-lg-6{% endif %} mb-3">
+                                            <div class="card border-left-success h-100">
+                                                <div class="card-header bg-success text-white py-2">
+                                                    <h6 class="m-0 font-weight-bold"><i class="fas fa-arrow-down mr-1"></i> Entry Logs</h6>
+                                                </div>
+                                                <div class="card-body p-0">
+                                                    <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                                                        <table class="table table-sm table-striped mb-0" id="entry-logs-table-{{ branch_item.obj.id }}">
+                                                            <thead class="thead-light">
+                                                                <tr>
+                                                                    <th>Time</th>
+                                                                    <th>Vehicle</th>
+                                                                    <th>Type</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {% for log in branch_item.entry_logs %}
+                                                                <tr>
+                                                                    <td>{{ log.timestamp|date:"H:i:s" }} <small class="text-muted">{{ log.timestamp|date:"d/m" }}</small></td>
+                                                                    <td>{{ log.vehicle_number }}</td>
+                                                                    <td><span class="badge badge-{% if log.vehicle_type == 'guest' %}warning{% else %}secondary{% endif %}">{{ log.vehicle_type|title }}</span></td>
+                                                                </tr>
+                                                                {% empty %}
+                                                                <tr><td colspan="3" class="text-center text-muted">No entries found.</td></tr>
+                                                                {% endfor %}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+
+                                        <!-- Exit Logs Box -->
+                                        {% if scan_type_filter != 'entry' %}
+                                        <div class="{% if scan_type_filter == 'exit' %}col-lg-12{% else %}col-lg-6{% endif %} mb-3">
+                                            <div class="card border-left-danger h-100">
+                                                <div class="card-header bg-danger text-white py-2">
+                                                    <h6 class="m-0 font-weight-bold"><i class="fas fa-arrow-up mr-1"></i> Exit Logs</h6>
+                                                </div>
+                                                <div class="card-body p-0">
+                                                    <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                                                        <table class="table table-sm table-striped mb-0" id="exit-logs-table-{{ branch_item.obj.id }}">
+                                                            <thead class="thead-light">
+                                                                <tr>
+                                                                    <th>Time</th>
+                                                                    <th>Vehicle</th>
+                                                                    <th>Type</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {% for log in branch_item.exit_logs %}
+                                                                <tr>
+                                                                    <td>{{ log.timestamp|date:"H:i:s" }} <small class="text-muted">{{ log.timestamp|date:"d/m" }}</small></td>
+                                                                    <td>{{ log.vehicle_number }}</td>
+                                                                    <td><span class="badge badge-{% if log.vehicle_type == 'guest' %}warning{% else %}secondary{% endif %}">{{ log.vehicle_type|title }}</span></td>
+                                                                </tr>
+                                                                {% empty %}
+                                                                <tr><td colspan="3" class="text-center text-muted">No exits found.</td></tr>
+                                                                {% endfor %}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Guest Vehicles Tab -->
+                                <div class="tab-pane fade" id="guests-{{ branch_item.obj.id }}" role="tabpanel" aria-labelledby="guests-tab-{{ branch_item.obj.id }}">
+                                    <!-- Filter Form Inside Guest Vehicles -->
+                                    <div class="card bg-light mb-3 border-0">
+                                        <div class="card-body py-2">
+                                            <form method="GET" class="form-inline justify-content-between">
+                                                <div class="d-flex align-items-center flex-wrap">
+                                                    <label class="mr-2 font-weight-bold small text-gray-700">Date Range:</label>
+                                                    <input type="date" name="guest_start_date" class="form-control form-control-sm mr-1" value="{{ guest_start_date }}">
+                                                    <span class="mr-1 small">-</span>
+                                                    <input type="date" name="guest_end_date" class="form-control form-control-sm mr-3" value="{{ guest_end_date }}">
+
+                                                    <label class="mr-2 font-weight-bold small text-gray-700">Status:</label>
+                                                    <select name="guest_status" class="form-control form-control-sm mr-3">
+                                                        <option value="both" {% if guest_status == 'both' or not guest_status %}selected{% endif %}>Both</option>
+                                                        <option value="inside" {% if guest_status == 'inside' %}selected{% endif %}>Inside</option>
+                                                        <option value="exited" {% if guest_status == 'exited' %}selected{% endif %}>Exited</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mt-2 mt-md-0">
+                                                    <button type="submit" class="btn btn-sm btn-primary shadow-sm"><i class="fas fa-filter fa-sm"></i> Apply Filter</button>
+                                                    <a href="{% url 'org_admin_dashboard' %}" class="btn btn-sm btn-secondary shadow-sm ml-1"><i class="fas fa-sync fa-sm"></i> Reset</a>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-striped table-hover">
+                                            <thead class="thead-light">
+                                                <tr>
+                                                    <th>Name</th>
+                                                    <th>Vehicle No</th>
+                                                    <th>Mobile</th>
+                                                    <th>Purpose</th>
+                                                    <th>Visit To</th>
+                                                    <th>Entry Time</th>
+                                                    <th>Exit Time</th>
+                                                    <th>Purpose Audio</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for guest in branch_item.guest_vehicles %}
+                                                <tr>
+                                                    <td>{{ guest.name }}</td>
+                                                    <td>{{ guest.vehicle_number_plate }}</td>
+                                                    <td>{{ guest.mobile_number }}</td>
+                                                    <td>{{ guest.purpose }}</td>
+                                                    <td>{{ guest.visit_to }}</td>
+                                                    <td>{{ guest.entry_time|date:"H:i:s d/m" }}</td>
+                                                    <td>
+                                                        {% if guest.exit_time %}
+                                                            {{ guest.exit_time|date:"H:i:s d/m" }}
+                                                        {% else %}
+                                                            <span class="badge badge-warning">Inside</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        {% if guest.purpose_audio %}
+                                                            <audio controls style="max-width: 150px;">
+                                                                <source src="{{ guest.purpose_audio.url }}" type="audio/mpeg">
+                                                                Your browser does not support the audio element.
+                                                            </audio>
+                                                        {% else %}
+                                                            <span class="text-muted">No Audio</span>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                                {% empty %}
+                                                <tr><td colspan="8" class="text-center text-muted">No guest vehicles found.</td></tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="alert alert-warning">No branches found for this organization.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

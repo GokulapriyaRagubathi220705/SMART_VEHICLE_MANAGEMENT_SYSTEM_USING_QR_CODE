@@ -1,0 +1,184 @@
+
+{% extends "base.html" %}
+{% block title %}Create Branch Admin{% endblock %}
+
+{% block content %}
+
+<style>
+.form-card {
+    max-width: 900px;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 12px;
+    background: #1e3c72;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+button:hover {
+    background: #16305c;
+}
+
+.message {
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+}
+
+.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+</style>
+
+<div class="form-card">
+    <h2>Create Branch Admin</h2>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="submit_form" value="1">
+        
+        <!-- Hidden fields - NOT VISIBLE TO USER -->
+        <!-- org_id comes from session, branch_id is auto-generated -->
+        <!-- These will be included in form submission but not shown -->
+
+        <div class="grid">
+            <div>
+                <label>Branch Name *</label>
+                <input name="branch_name" placeholder="Enter branch name"
+                       value="{{ form_data.branch_name }}" required>
+            </div>
+
+            <div>
+                <label>Branch Admin Name *</label>
+                <input name="branch_admin_name" placeholder="Enter admin name"
+                       value="{{ form_data.branch_admin_name }}" required>
+            </div>
+
+            <div>
+                <label>Email *</label>
+                <input type="email" name="email" placeholder="admin@example.com"
+                       value="{{ form_data.email }}" required>
+            </div>
+
+            <div>
+                <label>Phone Number *</label>
+                <input name="phone_number" placeholder="10-digit number"
+                       value="{{ form_data.phone_number }}" 
+                       pattern="\d{10}" 
+                       title="Please enter exactly 10 digits" required>
+            </div>
+
+            <div>
+                <label>Password *</label>
+                <input type="password" name="password" placeholder="Enter password" required>
+                <small style="color: #666; font-size: 12px;">
+                    8 characters with letter, number & special character
+                </small>
+            </div>
+
+            <div>
+                <label>Profile Picture</label>
+                <input type="file" name="profile_picture" accept="image/*">
+            </div>
+
+            <div class="full">
+                <label>Address Line 1 *</label>
+                <input name="address1" placeholder="Street address, building"
+                       value="{{ form_data.address1 }}" required>
+            </div>
+
+            <div class="full">
+                <label>Address Line 2 (Optional)</label>
+                <input name="address2" placeholder="Area, locality"
+                       value="{{ form_data.address2 }}">
+            </div>
+
+            <div>
+                <label>State *</label>
+                <select name="state" id="stateSelect" required>
+                    <option value="">-- Select State --</option>
+                    {% for state in states %}
+                        <option value="{{ state }}"
+                            {% if selected_state == state %}selected{% endif %}>
+                            {{ state }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label>District *</label>
+                <select name="district" id="districtSelect" required>
+                    <option value="">-- Select District --</option>
+                    {% for d in districts %}
+                        <option value="{{ d }}"
+                            {% if form_data.district == d %}selected{% endif %}>
+                            {{ d }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label>Pincode *</label>
+                <input name="pincode" placeholder="6-digit pincode"
+                       value="{{ form_data.pincode }}" 
+                       pattern="\d{6}"
+                       title="Please enter exactly 6 digits" required>
+            </div>
+        </div>
+
+        <button type="submit">Create Branch Admin</button>
+    </form>
+</div>
+
+<script>
+// Auto-submit form when state changes to update districts
+document.getElementById('stateSelect').addEventListener('change', function() {
+    this.form.submit();
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}Transport Admin Panel{% endblock %}</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; }
+        .container { display: flex; height: 100vh; }
+        .sidebar { width: 250px; background: #1e3c72; color: white; padding-top: 20px; }
+        .sidebar h2 { text-align: center; margin-bottom: 30px; }
+        .sidebar a { display: block; padding: 15px; color: white; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        .sidebar a:hover { background: #2a5298; }
+        .content { flex: 1; padding: 30px; background: #f4f6f9; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- TRANSPORT ADMIN SIDEBAR -->
+    <div class="sidebar">
+        <h2>Transport Admin</h2>
+
+        <div style="text-align: center; margin-bottom: 20px;">
+            {% if request.session.profile_picture %}
+            <img src="{{ request.session.profile_picture }}" alt="Transport Admin Profile" 
+                 style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255,255,255,0.2);">
+            {% else %}
+            <div style="width: 100px; height: 100px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 3px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                <span style="font-size: 40px;">🚛</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <a href="{% url 'transport_dashboard' %}">🏠 Dashboard</a>
+        <a href="{% url 'register_vehicle' %}">🚗 Register Vehicle</a>
+        <a href="{% url 'vehicle_list' %}">📋 Vehicle List</a>
+        <a href="{% url 'transport_guest_reports' %}">👥 Guest Reports</a>
+        <a href="{% url 'transport_reports' %}">📊 Reports</a>
+        <a href="{% url 'transport_late_reports' %}">⏰ Late Entry Exit</a>
+        <a href="{% url 'admin_logout' %}">🚪 Logout</a>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="content">
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+</body>
+</html>

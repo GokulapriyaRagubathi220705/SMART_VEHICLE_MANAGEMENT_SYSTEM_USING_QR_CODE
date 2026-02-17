@@ -1,0 +1,55 @@
+{% extends "branch_base.html" %}
+{% block title %}Update Transport Staff{% endblock %}
+{% block content %}
+
+<style>
+.form-card { width: 900px; background: white; padding: 25px; border-radius: 8px; margin: 30px auto; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+input, select { padding: 10px; width: 100%; }
+button { grid-column: span 2; padding: 12px; background: #1e3c72; color: white; border: none; border-radius: 5px; cursor: pointer; }
+button:hover { background: #16305c; }
+.password-info { grid-column: span 2; font-size: 13px; color: #555; }
+.toast { padding: 10px; margin-bottom: 15px; border-radius: 5px; color: white; }
+.toast.error { background: #e74c3c; }
+.toast.success { background: #2ecc71; }
+</style>
+
+{% for message in messages %}
+<div class="toast {{ message.tags }}">{{ message }}</div>
+{% endfor %}
+
+<div class="form-card">
+    <h2>Update Transport Staff</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="grid">
+            <input type="text" name="staff_name" value="{{ staff.name }}" placeholder="Staff Name" required>
+            
+            <!-- Branch selection hidden for Branch Admin -->
+            <input type="hidden" name="branch_id" value="{{ staff.branch.id }}">
+            <input type="hidden" name="modified_by_type" value="3">
+            <input type="hidden" name="modified_by_id" value="{{ request.session.branch_id }}">
+
+            <input type="email" name="email" value="{{ staff.email }}" placeholder="Email" required>
+            <input type="text" name="phone_number" value="{{ staff.phone_number }}" placeholder="Phone Number" maxlength="10" pattern="[0-9]{10}" title="Mobile number must be exactly 10 digits" required>
+
+            <div style="grid-column: span 2;">
+                <label><b>Update Profile Picture (Optional)</b></label>
+                {% if staff.profile_picture %}
+                <div style="margin: 10px 0;">
+                    <img src="{{ staff.profile_picture.url }}" alt="Current Profile Picture" style="max-height: 120px; border: 1px solid #ccc; padding: 4px; border-radius: 4px;">
+                </div>
+                {% endif %}
+                <input type="file" name="profile_picture" accept="image/*">
+            </div>
+
+            <input type="password" name="new_password" placeholder="New Password">
+            <input type="password" name="confirm_password" placeholder="Confirm Password">
+            <div class="password-info">Leave password fields empty if you don’t want to change the password.</div>
+
+            <button type="submit">Update Staff</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

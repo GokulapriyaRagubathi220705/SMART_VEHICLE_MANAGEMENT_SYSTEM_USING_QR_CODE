@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .form-card { max-width: 800px; margin: 20px auto; padding: 25px; background: white; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .full-width { grid-column: span 2; }
+    input, textarea, select { width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box; margin-top: 5px; }
+    label { font-weight: bold; color: #333; }
+    /* Adjusted button style to not conflict with Bootstrap buttons */
+    form button[type="submit"] { padding: 12px; background: #1e3c72; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; width: 100%; }
+    .message { padding: 10px; margin-bottom: 15px; border-radius: 5px; }
+    .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    .qr-result { text-align: center; padding: 20px; border: 2px dashed #28a745; border-radius: 10px; margin-top: 20px; }
+</style>
+
+<div class="form-card">
+    <h2 style="text-align: center; color: #1e3c72;">Register Guest Vehicle</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message error">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if success %}
+        <div class="qr-result">
+            <h3 style="color: #155724;">✅ Guest Registered Successfully!</h3>
+            <p>Please ask the guest to scan the QR code below for exit.</p>
+            <p><strong>Vehicle:</strong> {{ guest.vehicle_number_plate }} | <strong>Name:</strong> {{ guest.name }}</p>
+            <img src="data:image/png;base64,{{ qr_image_base64 }}" alt="Guest QR Code" style="max-width: 250px; margin: 15px auto; display: block;">
+            <a href="{% url 'guest_register' %}" style="display: inline-block; margin-top: 20px; padding: 10px 20px; background-color: #1e3c72; color: white; text-decoration: none; border-radius: 5px;">Register Another Guest</a>
+        </div>
+    {% else %}
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="grid">
+                <div>
+                    <label for="name">Guest Name *</label>
+                    <input type="text" id="name" name="name" value="{{ form_data.name|default:'' }}" placeholder="Enter guest's full name" required>
+                </div>
+                <div>
+                    <label for="mobile_number">Mobile Number *</label>
+                    <input type="text" id="mobile_number" name="mobile_number" value="{{ form_data.mobile_number|default:'' }}" placeholder="10-digit mobile number" pattern="\d{10}" required>
+                </div>
+                <div>
+                    <label for="email">Email (Optional)</label>
+                    <input type="email" id="email" name="email" value="{{ form_data.email|default:'' }}" placeholder="guest@example.com">
+                </div>
+
+                <!-- ================== VEHICLE NUMBER PLATE SECTION ================== -->
+                <div class="full-width">
+                    <label for="vehicle_number_plate">Vehicle Number Plate *</label>
+                    <div class="input-group">
+                        <input type="text" name="vehicle_number_plate" id="vehicle_number_plate" class="form-control" placeholder="Enter Number Plate (e.g., TN01AB1234)" value="{{ form_data.vehicle_number_plate|default:'' }}" style="text-transform:uppercase" required>
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-info" id="start-camera-btn">
+                                <i class="fas fa-camera"></i> Take Picture
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Camera Interface (Hidden by default) -->
+                    <div id="camera-container" class="mt-2 p-2 border bg-light" style="display:none;">
+                        <video id="video" width="100%" style="max-width: 400px;" autoplay></video>
+                        <canvas id="canvas" style="display:none;"></canvas>
+                        <div class="mt-2">
+                            <button type="button" id="capture-btn" class="btn btn-primary">Capture</button>
+                            <button type="button" id="close-camera-btn" class="btn btn-secondary">Cancel</button>
+                        </div>
+                    </div>
+
+                    <!-- Captured Image Preview & Verify -->
+                    <div id="preview-container" class="mt-2" style="display:none;">
+                        <p>Captured Image:</p>
+                        <img id="captured-image" style="max-width: 200px; border: 2px solid #333;">
+                        <div class="mt-2">
+                            <button type="button" id="retake-btn" class="btn btn-warning">Retake</button>
+                        </div>
+                    </div>
+                    <input type="file" name="vehicle_image" id="vehicle_image_input" style="display: none;">
+                </div>
+
+                <!-- ================== PURPOSE OF VISIT SECTION ================== -->
+                <div class="full-width">
+                    <label for="purpose_text">Purpose of Visit (Text or Audio) *</label>
+                    <textarea id="purpose_text" name="purpose" rows="3" placeholder="Type purpose OR record audio...">{{ form_data.purpose|default:'' }}</textarea>
+                    <div class="mt-2">
+                        <button type="button" id="record-btn" class="btn btn-outline-danger">
+                            <i class="fas fa-microphone"></i> Record Voice
+                        </button>
+                        <button type="button" id="stop-btn" class="btn btn-danger" style="display:none;">
+                            <i class="fas fa-stop"></i> Stop
+                        </button>
+                        <span id="recording-status" class="ml-2 text-muted"></span>
+                    </div>
+                    <div id="audio-container" class="mt-2" style="display:none;">
+                        <audio id="audio-playback" controls></audio>
+                        <button type="button" id="delete-audio-btn" class="btn btn-sm btn-link text-danger">Remove Recording</button>
+                    </div>
+                    <input type="file" name="purpose_audio" id="purpose_audio_input" style="display: none;">
+                </div>
+
+                <div class="full-width">
+                    <label for="visit_to">Person/Department to Visit *</label>
+                    <input type="text" id="visit_to" name="visit_to" value="{{ form_data.visit_to|default:'' }}" placeholder="e.g., Mr. John Doe, HR Department" required>
+                </div>
+            </div>
+            <div style="margin-top: 25px; display: flex; gap: 15px;">
+                <a href="{% url 'security_dashboard' %}" style="flex: 1; text-align: center; background: #6c757d; color: white; padding: 12px; text-decoration: none; border-radius: 5px;">Cancel</a>
+                <button type="submit" id="submit-btn" style="flex: 2;">Register Guest & Generate QR</button>
+            </div>
+        </form>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // ================== CAMERA & OCR LOGIC ==================
+    const startCameraBtn = document.getElementById('start-camera-btn');
+    const cameraContainer = document.getElementById('camera-container');
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const captureBtn = document.getElementById('capture-btn');
+    const closeCameraBtn = document.getElementById('close-camera-btn');
+    const previewContainer = document.getElementById('preview-container');
+    const capturedImage = document.getElementById('captured-image');
+    const retakeBtn = document.getElementById('retake-btn');
+    const vehicleImageInput = document.getElementById('vehicle_image_input');
+    const submitBtn = document.getElementById('submit-btn');
+    
+    let stream = null;
+    let imageBlob = null;
+
+    // 1. Open Camera
+    startCameraBtn.addEventListener('click', async () => {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            video.srcObject = stream;
+            cameraContainer.style.display = 'block';
+            startCameraBtn.style.display = 'none';
+            previewContainer.style.display = 'none';
+        } catch (err) {
+            alert("Error accessing camera: " + err.message);
+        }
+    });
+
+    // 2. Capture Image
+    captureBtn.addEventListener('click', () => {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        
+        // Stop video stream
+        stream.getTracks().forEach(track => track.stop());
+        cameraContainer.style.display = 'none';
+        
+        // Show preview
+        capturedImage.src = canvas.toDataURL('image/jpeg');
+        previewContainer.style.display = 'block';
+
+        // Convert to Blob for upload
+        canvas.toBlob(blob => {
+            imageBlob = blob;
+            // Put blob into hidden input
+            const file = new File([blob], "plate.jpg", { type: "image/jpeg" });
+            const container = new DataTransfer();
+            container.items.add(file);
+            vehicleImageInput.files = container.files;
+        }, 'image/jpeg');
+    });
+
+    // 3. Close Camera
+    closeCameraBtn.addEventListener('click', () => {
+        if(stream) stream.getTracks().forEach(track => track.stop());
+        cameraContainer.style.display = 'none';
+        startCameraBtn.style.display = 'block';
+    });
+
+    // 4. Retake
+    retakeBtn.addEventListener('click', () => {
+        previewContainer.style.display = 'none';
+        startCameraBtn.style.display = 'block'; // Show the main button again
+        startCameraBtn.click(); // Re-open camera
+    });
+
+    // ================== AUDIO RECORDING LOGIC ==================
+    const recordBtn = document.getElementById('record-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    const audioContainer = document.getElementById('audio-container');
+    const audioPlayback = document.getElementById('audio-playback');
+    const deleteAudioBtn = document.getElementById('delete-audio-btn');
+    const audioInput = document.getElementById('purpose_audio_input');
+    const recordingStatus = document.getElementById('recording-status');
+    
+    let mediaRecorder;
+    let audioChunks = [];
+
+    recordBtn.addEventListener('click', async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.start();
+            audioChunks = [];
+
+            recordBtn.style.display = 'none';
+            stopBtn.style.display = 'inline-block';
+            recordingStatus.innerText = "Recording...";
+            recordingStatus.classList.add('text-danger');
+
+            mediaRecorder.addEventListener("dataavailable", event => {
+                audioChunks.push(event.data);
+            });
+
+            mediaRecorder.addEventListener("stop", () => {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/mpeg' });
+                const audioUrl = URL.createObjectURL(audioBlob);
+                audioPlayback.src = audioUrl;
+                
+                audioContainer.style.display = 'block';
+                recordBtn.style.display = 'inline-block';
+                stopBtn.style.display = 'none';
+                recordingStatus.innerText = "Recorded.";
+                recordingStatus.classList.remove('text-danger');
+
+                // Put blob into hidden input
+                const file = new File([audioBlob], "purpose_audio.mp3", { type: "audio/mpeg" });
+                const container = new DataTransfer();
+                container.items.add(file);
+                audioInput.files = container.files;
+                
+                // Stop all tracks
+                stream.getTracks().forEach(track => track.stop());
+            });
+        } catch (err) {
+            alert("Error accessing microphone: " + err.message);
+        }
+    });
+
+    stopBtn.addEventListener('click', () => {
+        if(mediaRecorder) mediaRecorder.stop();
+    });
+
+    deleteAudioBtn.addEventListener('click', () => {
+        audioInput.value = ""; // Clear input
+        audioContainer.style.display = 'none';
+        recordingStatus.innerText = "";
+    });
+});
+</script>
+{% endblock %}

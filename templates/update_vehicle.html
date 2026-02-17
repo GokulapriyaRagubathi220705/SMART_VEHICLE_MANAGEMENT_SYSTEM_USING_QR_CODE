@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Update Vehicle</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 20px; }
+        .form-card { max-width: 800px; background: white; padding: 30px; border-radius: 10px; margin: 0 auto; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .full { grid-column: span 2; }
+        input, select, textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { background: #1e3c72; color: white; padding: 12px; border: none; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 20px; font-size: 16px; }
+        button:hover { background: #16305c; }
+        .back-link { display: block; margin-bottom: 20px; color: #1e3c72; text-decoration: none; }
+        #reader { width: 100%; margin-bottom: 20px; display: none; }
+        .current-img { margin-top: 5px; font-size: 12px; color: #666; }
+    </style>
+</head>
+<body>
+
+<a href="{% url 'vehicle_list' %}" class="back-link">← Back to Vehicle List</a>
+
+<div class="form-card">
+    <h2 style="text-align: center; margin-bottom: 25px;">Update Vehicle Details</h2>
+
+    <div id="reader"></div>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="grid">
+            <div class="full">
+                <label>Vehicle Number (Number Plate) *</label>
+                <input type="text" name="vehicle_number" value="{{ vehicle.vehicle_info.vehicle_number_plate }}" required>
+            </div>
+
+            <div>
+                <label>Vehicle Owner Name *</label>
+                <input type="text" name="owner_name" value="{{ vehicle.owner.owner_name }}" required>
+            </div>
+
+            <div>
+                <label>Vehicle Type *</label>
+                <select name="vehicle_type" required>
+                    <option value="Car" {% if vehicle.vehicle_info.vehicle_type == 'Car' %}selected{% endif %}>Car</option>
+                    <option value="Bike" {% if vehicle.vehicle_info.vehicle_type == 'Bike' %}selected{% endif %}>Bike</option>
+                    <option value="Scooter" {% if vehicle.vehicle_info.vehicle_type == 'Scooter' %}selected{% endif %}>Scooter</option>
+                    <option value="Bus" {% if vehicle.vehicle_info.vehicle_type == 'Bus' %}selected{% endif %}>Bus</option>
+                    <option value="Van" {% if vehicle.vehicle_info.vehicle_type == 'Van' %}selected{% endif %}>Van</option>
+                    <option value="Other" {% if vehicle.vehicle_info.vehicle_type == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Purpose</label>
+                <select name="purpose" id="purposeSelect" required onchange="toggleCommercialFields()">
+                    <option value="Personal" {% if vehicle.purpose == 'Personal' %}selected{% endif %}>Personal</option>
+                    <option value="Commercial" {% if vehicle.purpose == 'Commercial' %}selected{% endif %}>Commercial</option>
+                </select>
+            </div>
+
+            <!-- Commercial Fields -->
+            <div id="commercialFields" class="full" style="display: {% if vehicle.purpose == 'Commercial' %}block{% else %}none{% endif %}; background: #f8f9fa; padding: 15px; border-radius: 5px; border: 1px solid #ddd;">
+                <h4 style="margin-top: 0; color: #1e3c72;">Commercial Vehicle Details</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div style="grid-column: span 2;">
+                        <label style="font-weight: bold;">Route / Travel Areas</label>
+                        <textarea name="route" rows="2" style="width: 100%; padding: 10px; margin-top: 5px;">{{ vehicle.route|default:'' }}</textarea>
+                    </div>
+                    <div>
+                        <label style="font-weight: bold;">Allowed Entry Time</label>
+                        <input type="time" name="entry_time" value="{{ vehicle.entry_time|time:'H:i' }}" style="width: 100%; padding: 10px; margin-top: 5px;">
+                    </div>
+                    <div>
+                        <label style="font-weight: bold;">Allowed Exit Time</label>
+                        <input type="time" name="exit_time" value="{{ vehicle.exit_time|time:'H:i' }}" style="width: 100%; padding: 10px; margin-top: 5px;">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label>Owner Phone</label>
+                <input type="text" name="owner_phone" value="{{ vehicle.owner.mobile_number }}" pattern="\d{10}" required>
+            </div>
+
+            <div>
+                <label>Driver Name</label>
+                <input type="text" name="driver_name" value="{{ vehicle.driver.driver_name|default:'' }}" placeholder="Enter driver name">
+            </div>
+
+            <div>
+                <label>Driving License Image</label>
+                <input type="file" name="driving_license_img" accept="image/*">
+                {% if vehicle.driver.license_image %}
+                <div class="current-img">Current: <a href="{{ vehicle.driver.license_image.url }}" target="_blank">View License</a></div>
+                {% endif %}
+            </div>
+
+            <div class="full">
+                <label>Vehicle QR Code</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" name="vehicle_qr_code" id="vehicle_qr_code" value="{{ vehicle.qr_text|default:'' }}" placeholder="Scan or enter QR code">
+                    <button type="button" onclick="startScanner()" style="width: auto; margin-top: 5px; background: #28a745;">📷 Scan</button>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit">Update Vehicle</button>
+    </form>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<script>
+    let html5QrcodeScanner = null;
+
+    function startScanner() {
+        const readerDiv = document.getElementById('reader');
+        readerDiv.style.display = 'block';
+
+        if (html5QrcodeScanner === null) {
+            html5QrcodeScanner = new Html5QrcodeScanner(
+                "reader", { fps: 10, qrbox: {width: 250, height: 250} }, /* verbose= */ false);
+            
+            html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+        }
+    }
+
+    function onScanSuccess(decodedText, decodedResult) {
+        // Handle the scanned code
+        document.getElementById('vehicle_qr_code').value = decodedText;
+        
+        // Stop scanning
+        html5QrcodeScanner.clear().then(() => {
+            document.getElementById('reader').style.display = 'none';
+            html5QrcodeScanner = null;
+        }).catch(error => {
+            console.error("Failed to clear html5QrcodeScanner. ", error);
+        });
+    }
+
+    function onScanFailure(error) {}
+
+    function toggleCommercialFields() {
+        var purpose = document.getElementById("purposeSelect").value;
+        var fields = document.getElementById("commercialFields");
+        if (purpose === "Commercial") {
+            fields.style.display = "block";
+        } else {
+            fields.style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>
